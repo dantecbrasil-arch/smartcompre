@@ -4,6 +4,7 @@ import '../data/listas_repository.dart';
 import 'camera_screen.dart';
 import '../models/item_compra.dart';
 import '../core/constants/categorias_por_tipo.dart';
+import '../core/utils/calculo_subtotal.dart';
 import '../core/utils/categoria_normalizer.dart';
 import '../core/utils/nome_produto_manual_normalizer.dart';
 import '../core/utils/ordenacao_alfabetica.dart';
@@ -244,7 +245,10 @@ class _DetalheListaScreenState extends State<DetalheListaScreen> {
                                                     ),
                                                 decoration:
                                                     const InputDecoration(
-                                                      labelText: 'Peso (kg)',
+                                                      labelText:
+                                                          'Peso por embalagem (kg)',
+                                                      helperText:
+                                                          'Somente para venda por kg',
                                                     ),
                                               ),
                                               TextField(
@@ -307,29 +311,29 @@ class _DetalheListaScreenState extends State<DetalheListaScreen> {
                                                     nomeController.text,
                                                   );
 
+                                              final alterouValores =
+                                                  peso != (produto['peso'] ?? 0) ||
+                                                  quantidade != produto['quantidade'] ||
+                                                  preco != produto['preco'];
+
                                               setState(() {
                                                 produto['nome'] = nome;
 
                                                 produto['categoria'] =
                                                     categoriaController.text;
 
-                                                produto['peso'] = peso;
-
-                                                produto['quantidade'] =
-                                                    quantidade;
-
-                                                produto['preco'] = preco;
-
-                                                produto['subtotal'] =
-                                                    double.parse(
-                                                      (peso > 0
-                                                              ? peso * preco
-                                                              : quantidade *
-                                                                    preco)
-                                                          .toStringAsFixed(2),
-                                                    );
-
-                                                produto['nome'] = nome;
+                                                if (alterouValores) {
+                                                  produto['peso'] = peso;
+                                                  produto['quantidade'] =
+                                                      quantidade;
+                                                  produto['preco'] = preco;
+                                                  produto['subtotal'] =
+                                                      calcularSubtotal(
+                                                        peso: peso,
+                                                        preco: preco,
+                                                        quantidade: quantidade,
+                                                      );
+                                                }
 
                                                 widget.lista['produtos'] =
                                                     produtos;
@@ -582,7 +586,9 @@ class _DetalheListaScreenState extends State<DetalheListaScreen> {
                                               decimal: true,
                                             ),
                                         decoration: const InputDecoration(
-                                          labelText: 'Peso (kg)',
+                                          labelText: 'Peso por embalagem (kg)',
+                                          helperText:
+                                              'Somente para venda por kg',
                                         ),
                                       ),
 
@@ -641,9 +647,11 @@ class _DetalheListaScreenState extends State<DetalheListaScreen> {
                                           ) ??
                                           0;
 
-                                      final subtotal = peso > 0
-                                          ? peso * preco
-                                          : quantidade * preco;
+                                      final subtotal = calcularSubtotal(
+                                        peso: peso,
+                                        preco: preco,
+                                        quantidade: quantidade,
+                                      );
                                       final nome = normalizarNomeProdutoManual(
                                         nomeController.text,
                                       );

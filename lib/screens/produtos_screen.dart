@@ -5,6 +5,7 @@ import 'package:smartcompre/screens/camera_screen.dart';
 import 'package:smartcompre/models/item_compra.dart';
 import 'listas_screen.dart';
 import '../core/constants/categorias_por_tipo.dart';
+import '../core/utils/calculo_subtotal.dart';
 import '../core/utils/categoria_normalizer.dart';
 import '../core/utils/nome_produto_manual_normalizer.dart';
 import '../core/utils/ordenacao_alfabetica.dart';
@@ -104,8 +105,13 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                   ),
                   TextField(
                     controller: pesoController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Peso (kg)'),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Peso por embalagem (kg)',
+                      helperText: 'Somente para venda por kg',
+                    ),
                   ),
                   TextField(
                     controller: quantidadeController,
@@ -169,9 +175,11 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                         ) ??
                         0;
 
-                    final subtotal = peso > 0
-                        ? peso * preco
-                        : quantidade * preco;
+                    final subtotal = calcularSubtotal(
+                      peso: peso,
+                      preco: preco,
+                      quantidade: quantidade,
+                    );
 
                     setState(() {
                       produtos.add({
@@ -236,9 +244,10 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
       text: produto['quantidade'].toString(),
     );
 
-    final precoController = TextEditingController(
-      text: produto['preco'].toStringAsFixed(2).replaceAll('.', ','),
-    );
+    final precoInicial = produto['preco'] as num;
+    final textoPrecoInicial =
+        precoInicial.toStringAsFixed(2).replaceAll('.', ',');
+    final precoController = TextEditingController(text: textoPrecoInicial);
 
     final pesoController = TextEditingController(
       text: (produto['peso'] ?? 0).toString(),
@@ -259,7 +268,10 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(labelText: 'Peso (kg)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Peso por embalagem (kg)',
+                      helperText: 'Somente para venda por kg',
+                    ),
                   ),
 
                   TextField(
@@ -324,25 +336,35 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                         .replaceAll('.', '')
                         .replaceAll(',', '.');
 
-                    final preco = double.tryParse(textoPreco) ?? 0.0;
+                    final preco = precoController.text == textoPrecoInicial
+                        ? precoInicial
+                        : double.tryParse(textoPreco) ?? 0.0;
 
                     final peso =
                         double.tryParse(
                           pesoController.text.replaceAll(',', '.'),
                         ) ??
                         0;
-                    final subtotal = peso > 0
-                        ? peso * preco
-                        : quantidade * preco;
+                    final alterouValores =
+                        peso != (produto['peso'] ?? 0) ||
+                        quantidade != produto['quantidade'] ||
+                        preco != precoInicial;
 
                     setState(() {
                       produtos[indiceProduto] = {
+                        ...produto,
                         'nome': nome,
                         'categoria': categoriaSelecionada,
-                        'peso': peso,
-                        'quantidade': quantidade,
-                        'preco': preco,
-                        'subtotal': subtotal,
+                        if (alterouValores) ...{
+                          'peso': peso,
+                          'quantidade': quantidade,
+                          'preco': preco,
+                          'subtotal': calcularSubtotal(
+                            peso: peso,
+                            preco: preco,
+                            quantidade: quantidade,
+                          ),
+                        },
                       };
                       recalcularTotal();
                     });
@@ -423,8 +445,8 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final produtosFiltrados = produtos.where((produto) {
-      return produto['nome'].toLowerCase().contains(filtroBusca);
+    final produtosFiltrados = produtos.asMap().entries.where((entrada) {
+      return entrada.value['nome'].toLowerCase().contains(filtroBusca);
     }).toList();
 
     return Scaffold(
@@ -519,7 +541,8 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                     : ListView.builder(
                         itemCount: produtosFiltrados.length,
                         itemBuilder: (context, index) {
-                          final produto = produtosFiltrados[index];
+                          final entrada = produtosFiltrados[index];
+                          final produto = entrada.value;
 
                           return Card(
                             child: ListTile(
@@ -541,7 +564,7 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                                 children: [
                                   IconButton(
                                     onPressed: () {
-                                      editarProduto(index);
+                                      editarProduto(entrada.key);
                                     },
                                     icon: const Icon(
                                       Icons.edit,
@@ -550,7 +573,7 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                                   ),
                                   IconButton(
                                     onPressed: () {
-                                      excluirProduto(index);
+                                      excluirProduto(entrada.key);
                                     },
                                     icon: const Icon(
                                       Icons.delete,

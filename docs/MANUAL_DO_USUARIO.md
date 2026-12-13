@@ -59,11 +59,13 @@ As alterações de produtos e o total da lista são salvos no dispositivo.
 ### Cadastro manual de produtos
 
 1. Abra uma lista e escolha a opção para adicionar produto.
-2. Informe o nome, o peso (quando aplicável), a quantidade e o preço unitário.
+2. Informe o nome e a quantidade. Para venda por kg, digite o peso de uma embalagem e o preço por kg. A quantidade representa embalagens de mesmo peso. Para venda por unidade, deixe o peso em branco ou em zero e informe o preço de venda de uma unidade.
 3. Selecione uma categoria disponível para o tipo do estabelecimento.
 4. Confirme a inclusão.
 
 Para alterar ou remover um produto, use as ações de edição ou exclusão exibidas junto ao item.
+
+Toque em **Pesquisar**, digite parte do nome do produto e toque em **Concluir**. Use as ações ao lado do resultado desejado para editá-lo ou excluí-lo. O total continua incluindo todos os produtos da lista, inclusive os que a pesquisa ocultou. Toque em **Voltar** junto à pesquisa para exibir todos os produtos novamente.
 
 ### Captura de etiquetas pela câmera
 
@@ -74,6 +76,8 @@ Para alterar ou remover um produto, use as ações de edição ou exclusão exib
 5. Revise e confirme os dados antes de salvar o produto.
 
 O reconhecimento pode falhar se a etiqueta estiver desfocada, parcialmente coberta ou fora da área de captura. Confira sempre nome, categoria, peso, quantidade e preço; corrija os dados antes de confirmar quando necessário.
+
+Se a câmera sugerir peso e preço/kg para um produto vendido por unidade, limpe os dois campos e informe o preço de venda de uma unidade no campo **Total**. Confira a prévia ao alterar a quantidade.
 
 ### Categorias
 
@@ -98,10 +102,10 @@ A tela inicia no período Mês atual. Também é possível escolher diretamente 
 - **Categoria de produto novo incluído manualmente:** ao salvar, usa a normalização existente para deixar a primeira letra maiúscula, as demais minúsculas e preservar acentos. Categorias de produtos já salvos não são migradas automaticamente.
 - **Estabelecimentos:** ao salvar, remove espaços nas extremidades e reduz espaços repetidos. Nomes, cidades e endereços têm capitalização própria; “iFood” e abreviações de endereço recebem tratamento específico, e palavras de ligação ficam minúsculas em cidades e endereços, exceto no início.
 - **Categorias:** ao criar uma categoria personalizada, remove espaços nas extremidades, reduz espaços repetidos, converte o texto para minúsculas e deixa maiúscula a primeira letra da frase. As opções são separadas por tipo de estabelecimento. A lista apresentada combina categorias padrão e personalizadas, elimina duplicidades equivalentes por espaços e caixa e ordena sem diferenciar acentos. Essa operação de interface não modifica os dados persistidos.
-- **Total do produto:** quando há peso maior que zero, o subtotal é calculado como peso multiplicado pelo preço unitário; caso contrário, usa quantidade multiplicada pelo preço unitário.
+- **Subtotal do produto:** para venda por kg, o aplicativo multiplica o peso de uma embalagem pelo preço por kg, arredonda o valor da embalagem para centavos e multiplica pela quantidade. Por exemplo, 1,5 kg a R$ 20,00/kg custa R$ 30,00 por embalagem e R$ 60,00 para duas embalagens de mesmo peso. Para venda por unidade, multiplica o preço de venda da lata, caixa ou pacote, em centavos, pela quantidade. O conteúdo líquido impresso e o preço equivalente por kg são informações da etiqueta e ficam fora desse cálculo. Abrir uma lista ou editar apenas o nome ou a categoria preserva o subtotal salvo.
 - **Total da lista:** é atualizado a partir dos subtotais dos produtos.
 - **Datas:** listas criadas recebem a data e hora atuais. Um registro antigo sem data válida não recebe uma data inventada; a tela de detalhes o apresenta como Data não informada.
-- **Leitura de etiqueta:** o texto reconhecido é processado para identificar dados de preço e classificar a etiqueta como baseada em peso ou unidade. O resultado deve ser revisado antes de salvar.
+- **Leitura de etiqueta:** o texto reconhecido é processado para identificar dados de preço e classificar a etiqueta como baseada em peso ou unidade. Para venda por kg, a conferência com a etiqueta usa o valor de uma embalagem. Revise o resultado antes de salvar.
 
 ## Telas e navegação
 

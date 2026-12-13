@@ -3,6 +3,7 @@ import '../models/item_compra.dart';
 import '../data/catalogo/catalogo_repository.dart';
 import '../data/catalogo/produto_catalogo.dart';
 import '../core/constants/categorias_por_tipo.dart';
+import '../core/utils/calculo_subtotal.dart';
 import '../core/utils/ordenacao_alfabetica.dart';
 import '../data/catalogo/categorias_por_tipo_repository.dart';
 
@@ -128,25 +129,27 @@ Future<void> _carregarCategorias() async {
   });
 }
 
-void atualizarTotal() {
-  final peso =
-      double.tryParse(
-        pesoController.text.replaceAll(',', '.'),
-      ) ??
-      0;
+  double _lerValor(TextEditingController controller) =>
+      double.tryParse(controller.text.replaceAll(',', '.')) ?? 0;
 
-  final preco =
-      double.tryParse(
-        precoController.text.replaceAll(',', '.'),
-      ) ??
-      0;
-
-  if (peso > 0 && preco > 0) {
-    totalController.text =
-        (peso * preco)
-            .toStringAsFixed(2);
+  double _calcularSubtotal(int quantidade) {
+    final peso = _lerValor(pesoController);
+    final preco = _lerValor(precoController);
+    if (peso > 0 && preco > 0) {
+      return calcularSubtotal(peso: peso, preco: preco, quantidade: quantidade);
+    }
+    return calcularSubtotal(
+      preco: _lerValor(totalController),
+      quantidade: quantidade,
+    );
   }
-}
+
+  void atualizarTotal() {
+    if (_lerValor(pesoController) > 0 && _lerValor(precoController) > 0) {
+      totalController.text = _calcularSubtotal(1).toStringAsFixed(2);
+    }
+    setState(() {});
+  }
 
 
   @override
@@ -179,9 +182,10 @@ void atualizarTotal() {
 TextField(
   controller: pesoController,
   onChanged: (_) => atualizarTotal(),
-  keyboardType: TextInputType.number,
+  keyboardType: const TextInputType.numberWithOptions(decimal: true),
   decoration: InputDecoration(
-    labelText: 'Peso (kg)',
+    labelText: 'Peso por embalagem (kg)',
+    helperText: 'Somente para venda por kg',
     labelStyle: TextStyle(
       color: erroPeso ? Colors.red : null,
     ),
@@ -251,11 +255,13 @@ const SizedBox(height: 16),
 
 TextField(
   controller: totalController,
+  onChanged: (_) => setState(() {}),
   keyboardType: const TextInputType.numberWithOptions(
     decimal: true,
   ),
   decoration: const InputDecoration(
     labelText: 'Total',
+    helperText: 'Para venda por unidade, informe o preço do pacote',
   ),
 ),
 
@@ -307,11 +313,7 @@ Row(
 const SizedBox(height: 16),
 
 Text(
-  'Subtotal: R\$ ${(((double.tryParse(
-    totalController.text.replaceAll(',', '.'),
-  ) ?? 0) * quantidade)
-      .toStringAsFixed(2)
-      .replaceAll('.', ','))}',
+  'Subtotal: R\$ ${_calcularSubtotal(quantidade).toStringAsFixed(2).replaceAll('.', ',')}',
   style: const TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.bold,
@@ -322,35 +324,10 @@ Text(
 
             ElevatedButton(
               onPressed: () {
-           final peso =
-    double.tryParse(
-      pesoController.text
-          .replaceAll(',', '.'),
-    ) ??
-    0;
-
-final preco =
-    double.tryParse(
-      precoController.text
-          .replaceAll(',', '.'),
-    ) ??
-    0;
-
-final total =
-    double.tryParse(
-      totalController.text
-          .replaceAll(',', '.'),
-    ) ??
-    0;
-
-final subtotalCalculado =
-    double.parse(
-      (
-        peso > 0 && preco > 0
-            ? peso * preco
-            : total
-      ).toStringAsFixed(2),
-    );
+                final peso = _lerValor(pesoController);
+                final preco = _lerValor(precoController);
+                final total = _lerValor(totalController);
+                final subtotalCalculado = _calcularSubtotal(1);
 
 final diferencaOCR =
     (subtotalCalculado - 
@@ -457,10 +434,7 @@ final item = ItemCompra(
   precoKg: ehProdutoUnidade
       ? total
       : preco,
-  total: double.parse(
-  (subtotalCalculado * quantidade)
-      .toStringAsFixed(2),
-),
+  total: _calcularSubtotal(quantidade),
 );
 
 debugPrint(
