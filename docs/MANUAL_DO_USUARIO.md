@@ -77,6 +77,8 @@ Toque em **Pesquisar**, digite parte do nome do produto e toque em **Concluir**.
 
 O reconhecimento pode falhar se a etiqueta estiver desfocada, parcialmente coberta ou fora da área de captura. Confira sempre nome, categoria, peso, quantidade e preço; corrija os dados antes de confirmar quando necessário.
 
+Para venda por kg, se a diferença entre o total original lido e o valor calculado de uma embalagem passar de R$ 1,00, aparece um alerta. Ele mostra os dois valores, o peso por embalagem e o preço por kg, mesmo se você limpar o campo **Total**. Toque em **Corrigir** para voltar à edição ou em **Usar valor calculado** para salvar este item com o valor calculado por embalagem multiplicado pela quantidade. Fechar o alerta ou voltar à edição mantém o item sem salvar.
+
 Se a câmera sugerir peso e preço/kg para um produto vendido por unidade, limpe os dois campos e informe o preço de venda de uma unidade no campo **Total**. Confira a prévia ao alterar a quantidade.
 
 ### Categorias
@@ -105,7 +107,7 @@ A tela inicia no período Mês atual. Também é possível escolher diretamente 
 - **Subtotal do produto:** para venda por kg, o aplicativo multiplica o peso de uma embalagem pelo preço por kg, arredonda o valor da embalagem para centavos e multiplica pela quantidade. Por exemplo, 1,5 kg a R$ 20,00/kg custa R$ 30,00 por embalagem e R$ 60,00 para duas embalagens de mesmo peso. Para venda por unidade, multiplica o preço de venda da lata, caixa ou pacote, em centavos, pela quantidade. O conteúdo líquido impresso e o preço equivalente por kg são informações da etiqueta e ficam fora desse cálculo. Abrir uma lista ou editar apenas o nome ou a categoria preserva o subtotal salvo.
 - **Total da lista:** é atualizado a partir dos subtotais dos produtos.
 - **Datas:** listas criadas recebem a data e hora atuais. Um registro antigo sem data válida não recebe uma data inventada; a tela de detalhes o apresenta como Data não informada.
-- **Leitura de etiqueta:** o texto reconhecido é processado para identificar dados de preço e classificar a etiqueta como baseada em peso ou unidade. Para venda por kg, a conferência com a etiqueta usa o valor de uma embalagem. Revise o resultado antes de salvar.
+- **Leitura de etiqueta:** o texto reconhecido é processado para identificar dados de preço e classificar a etiqueta como baseada em peso ou unidade. Para venda por kg, a conferência com a etiqueta compara os valores em centavos por embalagem quando existe um total original válido e positivo. Revise o resultado antes de salvar.
 
 ## Telas e navegação
 

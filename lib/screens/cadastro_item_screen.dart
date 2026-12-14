@@ -42,7 +42,7 @@ class _CadastroItemScreenState
   late TextEditingController precoController;
   late TextEditingController totalController;
 
-      double totalOcrOriginal = 0;
+  late final double? _totalOcrOriginal;
 
       bool erroPeso = false;
       bool erroPreco = false;
@@ -77,8 +77,7 @@ totalController =
   text: widget.total?.toString() ?? '',
 );
 
-totalOcrOriginal =
-    widget.total ?? 0;
+  _totalOcrOriginal = widget.total;
 
   final produtoExistente =
       _catalogo.buscarProduto(
@@ -149,6 +148,118 @@ Future<void> _carregarCategorias() async {
       totalController.text = _calcularSubtotal(1).toStringAsFixed(2);
     }
     setState(() {});
+  }
+
+  String _formatarReais(double valor) =>
+      'R\$ ${valor.toStringAsFixed(2).replaceAll('.', ',')}';
+
+  Future<void> _salvar() async {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+
+    final peso = _lerValor(pesoController);
+    final preco = _lerValor(precoController);
+    final total = _lerValor(totalController);
+
+    if (preco > 0 && peso <= 0) {
+      setState(() {
+        erroPeso = true;
+        erroPreco = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('INSIRA O PESO PARA SALVAR.')),
+      );
+      return;
+    }
+
+    if (peso > 0 && preco <= 0) {
+      setState(() {
+        erroPreco = true;
+        erroPeso = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('INSIRA O PREÇO/KG PARA SALVAR.')),
+      );
+      return;
+    }
+
+    setState(() {
+      erroPeso = false;
+      erroPreco = false;
+    });
+
+    final totalOcr = _totalOcrOriginal;
+    if (peso > 0 && preco > 0 && totalOcr != null && totalOcr > 0) {
+      final valorPorEmbalagem = _calcularSubtotal(1);
+      final ocrEmCentavos = double.parse(totalOcr.toStringAsFixed(2)) * 100;
+      final calculadoEmCentavos = valorPorEmbalagem * 100;
+      if (ocrEmCentavos.isFinite &&
+          calculadoEmCentavos.isFinite &&
+          (ocrEmCentavos.round() - calculadoEmCentavos.round()).abs() > 100) {
+        final usarCalculado = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('⚠️ Possível erro de leitura'),
+            content: Text(
+              'Peso por embalagem: ${peso.toString().replaceAll('.', ',')} kg\n'
+              'Preço/kg: ${_formatarReais(preco)}\n'
+              'Total original do OCR: ${_formatarReais(totalOcr)}\n'
+              'Valor calculado por embalagem: ${_formatarReais(valorPorEmbalagem)}',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  if (ModalRoute.of(context)?.isCurrent == true) {
+                    Navigator.pop(context);
+                  }
+                },
+                child: const Text('Corrigir'),
+              ),
+              TextButton(
+                onPressed: () {
+                  if (ModalRoute.of(context)?.isCurrent == true) {
+                    Navigator.pop(context, true);
+                  }
+                },
+                child: const Text('Usar valor calculado'),
+              ),
+            ],
+          ),
+        );
+        if (!mounted ||
+            usarCalculado != true ||
+            ModalRoute.of(context)?.isCurrent != true) {
+          return;
+        }
+      }
+    }
+
+    final ehProdutoUnidade = peso <= 0 && preco <= 0 && total > 0;
+    final item = ItemCompra(
+      produto: produtoController.text,
+      categoria: categoriaSelecionada,
+      moeda: widget.moeda,
+      peso: peso,
+      quantidade: quantidade,
+      precoKg: ehProdutoUnidade ? total : preco,
+      total: _calcularSubtotal(quantidade),
+    );
+
+    debugPrint('SALVANDO CATEGORIA: $categoriaSelecionada');
+    debugPrint(
+      'ITEM FINAL => '
+      '${item.produto} | ${item.peso} | ${item.precoKg} | ${item.total}',
+    );
+
+    _catalogo.salvarProduto(
+      ProdutoCatalogo(
+        nome: produtoController.text,
+        categoria: categoriaSelecionada,
+        tipoEstabelecimento: widget.tipoEstabelecimento,
+      ),
+    );
+
+    debugPrint('PRODUTO ADICIONADO AO CATALOGO');
+    Navigator.pop(context, item);
   }
 
 
@@ -313,7 +424,7 @@ Row(
 const SizedBox(height: 16),
 
 Text(
-  'Subtotal: R\$ ${_calcularSubtotal(quantidade).toStringAsFixed(2).replaceAll('.', ',')}',
+  'Subtotal: ${_formatarReais(_calcularSubtotal(quantidade))}',
   style: const TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.bold,
@@ -323,151 +434,7 @@ Text(
             const SizedBox(height: 24),
 
             ElevatedButton(
-              onPressed: () {
-                final peso = _lerValor(pesoController);
-                final preco = _lerValor(precoController);
-                final total = _lerValor(totalController);
-                final subtotalCalculado = _calcularSubtotal(1);
-
-final diferencaOCR =
-    (subtotalCalculado - 
-            totalOcrOriginal)
-        .abs();
-
-if (peso > 0 &&
-    preco > 0 &&
-    total > 0 &&
-    diferencaOCR > 1.00) {
-      
-debugPrint(
-  'VALIDACAO OCR => '
-  'peso=$peso '
-  'preco=$preco '
-  'total=$total '
-  'totalOcrOriginal=$totalOcrOriginal '
-  'subtotalCalculado=$subtotalCalculado '
-  'diferencaOCR=$diferencaOCR',
-);
- 
-
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text(
-        '⚠️ Possível erro de leitura',
-      ),
-      content: Text(
-        'Peso: $peso\n'
-        'Preço/Kg: $preco\n'
-        'Total OCR: $total\n'
-        'Valor calculado: $subtotalCalculado',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          child: const Text(
-            'Corrigir',
-          ),
-        ),
-      ],
-    ),
-  );
-
-  return;
-}
-
-
-if (preco > 0 && peso <= 0) {
-
-  setState(() {
-    erroPeso = true;
-    erroPreco = false;
-  });
-
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text(
-        'INSIRA O PESO PARA SALVAR.',
-      ),
-    ),
-  );
-
-  return;
-}
-
-if (peso > 0 && preco <= 0) {
-
-  setState(() {
-    erroPreco = true;
-    erroPeso = false;
-  });
-
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text(
-        'INSIRA O PREÇO/KG PARA SALVAR.',
-      ),
-    ),
-  );
-
-  return;
-}
-
-setState(() {
-  erroPeso = false;
-  erroPreco = false;
-});
-
-final ehProdutoUnidade =
-    peso <= 0 &&
-    preco <= 0 &&
-    total > 0;
-
-final item = ItemCompra(
-  produto: produtoController.text,
-  categoria: categoriaSelecionada,
-  moeda: widget.moeda,
-  peso: peso,
-  quantidade: quantidade,
-  precoKg: ehProdutoUnidade
-      ? total
-      : preco,
-  total: _calcularSubtotal(quantidade),
-);
-
-debugPrint(
-  'SALVANDO CATEGORIA: $categoriaSelecionada',
-);
-
-debugPrint(
-  'ITEM FINAL => '
-  '${item.produto} | '
-  '${item.peso} | '
-  '${item.precoKg} | '
-  '${item.total}',
-);
-
-CatalogoRepository.instance.salvarProduto(
-  ProdutoCatalogo(
-    nome: produtoController.text,
-    categoria: categoriaSelecionada,
-    tipoEstabelecimento:
-        widget.tipoEstabelecimento,
-  ),
-);
-
-
-debugPrint(
-  'PRODUTO ADICIONADO AO CATALOGO',
-);
-
-                Navigator.pop(
-                  context,
-                  item,
-                );
-              },
+              onPressed: _salvar,
               child: const Text('Salvar'),
             ),
           ],
