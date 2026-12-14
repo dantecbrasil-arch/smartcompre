@@ -9,7 +9,8 @@ As fases abaixo são uma sugestão de sequência, não um compromisso. Podem ser
 ### Situação atual das propostas
 
 - **Ideias registradas:** possibilidades ainda sem planejamento aprovado.
-- **Funcionalidades planejadas:** itens que venham a receber decisão explícita de planejamento; não implica implementação.
+- **Funcionalidades planejadas:** Comparador Inteligente de Produtos por Captura Sequencial (seção 17.1), com registro aprovado em 13/12/2026 e implementação pendente de autorização.
+  - Também têm registro aprovado e implementação pendente de autorização a ampliação da contribuição de preços (Fase 3 e seção 18), as recompensas por contribuições (Fase 4, item I) e o canal de sugestões e diagnóstico de leitura (seção 20).
 - **Em desenvolvimento:** nenhuma das propostas deste roadmap está identificada como em desenvolvimento nesta revisão.
 - **Aguardando aprovação:** ampliar a padronização de textos para campos ainda não abrangidos requer definir escopo e regras.
 - **Implementadas:** quando uma funcionalidade for confirmada no código e validada, removê-la das propostas e documentá-la como disponível no Manual do Usuário. Não marcar como concluída antes dessa confirmação.
@@ -70,6 +71,10 @@ O objetivo de longo prazo do SmartCompre é evoluir de um aplicativo de listas e
   - Identificar a condição promocional.
   - Prever validação, deduplicação, atualização e indicador de confiabilidade.
   - Prever controle de acesso, consentimento e proteção de dados pessoais.
+  - Prever o recebimento das observações de preço do comparador (seção 17.1), inclusive das opções descartadas e das sessões sem compra. Manter essas observações em registros próprios, separados de compras e itens do carrinho. Aplicar as regras de autorização, validação, deduplicação e fila offline da seção 17.1.
+  - **Ampliação planejada, com implementação pendente de autorização.** Estender as regras da seção 17.1 a toda captura em listas novas ou existentes, capturas avulsas e no comparador, em todos os estabelecimentos. Solicitar autorização opcional e explícita na primeira abertura, sem repetir a pergunta por lista ou foto. Permitir revogação em **Configurações > Privacidade** para interromper envios futuros e pendentes.
+  - Com autorização ativa, registrar cada preço válido como observação antes da escolha da oferta, mesmo sem compra. Executar o OCR localmente e enviar por padrão apenas os dados estruturados mínimos para identificar produto, embalagem, preço, estabelecimento, momento e condições de venda. Sem conexão, usar fila offline e revalidar a autorização antes de enviar. Aplicar à evidência em imagem as regras da seção 18.
+  - Deduplicar e validar observações pelo mesmo produto, embalagem, estabelecimento, período e condições de venda. Considerar confirmações independentes, coerência matemática, histórico de preços e erros comuns de OCR. Manter divergências em análise até validação, sem confirmação automática.
   - Integrar futuramente com comparação de preços, histórico e recomendações.
 
 ## Fase 4 — Histórico, confiabilidade, recompensas e participação dos estabelecimentos
@@ -81,6 +86,8 @@ O objetivo de longo prazo do SmartCompre é evoluir de um aplicativo de listas e
 - **I. Recompensas por contribuições**
   - Incentivar usuários a enviar informações úteis e atualizadas.
   - Estudar descontos, pontos ou benefícios conforme a qualidade das contribuições.
+  - **Planejado, com implementação pendente de autorização.** Desbloquear módulos premium de forma progressiva e temporária, com progresso visível e sem cobrança automática. Estudar campanhas e outros benefícios. Quantidades exigidas e prazos de acesso permanecem em definição.
+  - Avaliar separadamente o volume de contribuições válidas e sua qualidade, considerando atualidade, diversidade e correções úteis. Usar a validação da Fase 3 para evitar repetição e fraude. O consentimento por si só não gera recompensa, e recusar o envio de fotos não reduz o progresso.
 - **J. Atualização pelos estabelecimentos**
   - Possibilitar que funcionários ou responsáveis atualizem preços.
   - Prever identificação e validação do estabelecimento.
@@ -167,8 +174,27 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 - Exemplos a considerar: caixa com 12 unidades de leite versus unidade avulsa e embalagem de 5 litros versus embalagem de 1 litro.
 - Deverão ser diferenciados preço efetivo de venda, conteúdo da embalagem, quantidade adquirida e preço equivalente.
 - O preço equivalente não substituirá o preço efetivo de venda.
-- Quando aprovado, a comparação direta entre produtos poderá ocorrer antes da inclusão na lista.
+- A comparação direta antes da inclusão na lista está planejada na seção 17.1 e depende de autorização para implementação.
 - O funcionamento atual das opções de varejo e atacado deverá ser preservado.
+
+#### 17.1 Comparador Inteligente de Produtos por Captura Sequencial
+
+**13/12/2026 — Planejado.** Registro aprovado. Implementação pendente de autorização.
+
+- Na tela de compras, **Comparar Produtos** abrirá a câmera. Cada foto preencherá automaticamente uma opção na mesma lista temporária. O botão **+** permitirá fotografar mais opções, sem limite fixo de duas. O usuário poderá remover opções individualmente, com recálculo automático, ou sair com o carrinho intacto.
+- A captura deverá identificar produto, preço de venda, quantidade contida na embalagem, unidade, metragem, promoções, preços de atacado e varejo e quantidades mínimas aplicáveis. Para dados faltantes ou incertos, o aplicativo tentará consultar o catálogo pelo código de barras, solicitar uma foto complementar ou pedir confirmação apenas do dado incerto. A comparação dispensará digitação, com correção manual opcional.
+- A comparação usará uma base comum e compatível por unidade ou rolo, kg, litro, 100 m ou rendimento. Deverá sinalizar a metragem e o tipo de folha, quando aplicáveis. Opções incompatíveis aparecerão sem classificação.
+- A interface destacará em verde o menor custo equivalente elegível. Deverá mostrar a economia em reais e em percentual, com a opção de referência e as quantidades equivalentes, além do desembolso real e da quantidade mínima para o preço de atacado.
+- **Exemplo.** Com a mesma metragem por rolo e o mesmo tipo de folha, um pacote de 36 rolos por R$ 29,00 equivale a três pacotes de 12 rolos a R$ 12,99 cada, que custam R$ 38,97. A exibição arredondada mostra R$ 0,81 por rolo e R$ 1,08 por rolo, respectivamente. A economia é de R$ 9,97 (25,58%) em relação aos três pacotes. A comparação e a economia usarão os valores antes do arredondamento para exibição.
+- O usuário poderá escolher qualquer opção e adicioná-la uma única vez pelo preço de venda, com uma quantidade válida para as condições da oferta. O aplicativo reaproveitará os dados capturados, sem exigir nova foto ou digitação.
+
+**Contribuição opcional de preços**
+
+- Com autorização ativa, cada opção válida capturada gerará automaticamente uma observação de preço para o repositório na nuvem antes da escolha ou conclusão da comparação, inclusive se a opção for descartada ou se a sessão terminar sem compra. A observação será independente dos registros de compra e do carrinho.
+- Cada observação identificará o produto, o estabelecimento, a data e hora da captura e as condições de venda. As observações serão validadas e deduplicadas. Sem conexão, ficarão em fila offline, com revalidação da autorização antes de qualquer envio.
+- Na primeira abertura do aplicativo, apresentar uma escolha explícita, opcional e específica para a contribuição automática de preços, com a opção de aceitar desmarcada. Explicar quais dados serão enviados, para qual finalidade e quem os receberá. Registrar a escolha, a data e a versão do aviso. Uma autorização ativa dispensará novo aceite por foto. Quem recusar poderá comparar localmente.
+- Em **Configurações > Privacidade**, a revogação deverá ser fácil e interromper os envios futuros e pendentes. Qualquer mudança de finalidade exigirá nova escolha antes do novo uso.
+- A escolha sobre contribuição de preços será separada das permissões de câmera e localização e das autorizações para envio de imagens ou diagnóstico de OCR. A captura, o recorte e o descarte de imagens seguirão a seção 18.
 
 ### 18. Captura, recorte e descarte de imagens
 
@@ -181,6 +207,12 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 - Antes de excluir uma cópia temporária destinada ao envio, a aplicação deverá confirmar o recebimento.
 - Políticas de retenção, privacidade, segurança e tratamento de falhas continuarão pendentes de definição.
 - Não presume-se que o descarte completo já esteja implementado sem verificar o código correspondente.
+
+**Evidência de preço na coleta colaborativa.** Ampliação planejada na Fase 3, com implementação pendente de autorização.
+
+- Em listas novas ou existentes, capturas avulsas e no comparador, usar OCR local e contribuir por padrão apenas com os dados estruturados mínimos de cada preço válido, com a autorização opcional descrita na Fase 3.
+- Enviar imagens apenas como evidência excepcional, mediante autorização específica e revogável, separada da contribuição de preços e do diagnóstico da seção 20. Usar recorte comprimido, envio por Wi-Fi como padrão e avaliar um limite de dados.
+- A revogação deverá interromper envios de imagens futuros e pendentes. Descartar com segurança as cópias locais dos envios revogados e as imagens temporárias conforme as regras de confirmação de recebimento e descarte desta seção.
 
 ### 19. Evolução do OCR e inteligência artificial
 
@@ -205,6 +237,14 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 - Erros poderão ser analisados centralmente.
 - Casos reais confirmados poderão ser convertidos em testes automatizados de regressão.
 - Correções individuais não alterarão automaticamente as regras de todos os usuários sem validação.
+
+**Canal de sugestões e diagnóstico por tentativa.** Planejado, com implementação pendente de autorização.
+
+- Oferecer um canal para sugestões e problemas, com anexo opcional. Na conferência de qualquer captura, desde a primeira tentativa, disponibilizar **Informar erro de leitura** em um toque, inclusive quando o OCR não encontrar texto ou preço. Destacar o botão após tentativas frustradas. Repetir a captura nunca disparará envio automático.
+- Exibir confirmação discreta do registro, sem formulário obrigatório. Enviar em segundo plano ou colocar em fila quando estiver offline, permitindo que a pessoa continue comprando.
+- Com autorização específica para diagnóstico, registrar por tentativa o identificador, o texto bruto do OCR, a interpretação original, preços alternativos, peso ou unidade, a versão do aplicativo, dados técnicos mínimos e a sequência de tentativas. O recorte será opcional segundo a seção 18. Associar a correção posterior ao identificador da tentativa correspondente.
+- Preservar o recorte de cada tentativa sem sobrescrevê-lo. Avaliar a retenção temporária de até três tentativas recentes e definir o descarte seguro. Usar a imagem original apenas com autorização específica.
+- Manter os relatos em base separada da coleta de preços da Fase 3. Prever painel de triagem por recorrência e impacto, com estados **Recebida**, **Em análise**, **Em correção**, **Em testes** e **Resolvida**. Estudar o uso futuro de IA para agrupar relatos e sugerir testes de regressão, com revisão humana.
 
 ### 21. Comparação geográfica complementar
 
