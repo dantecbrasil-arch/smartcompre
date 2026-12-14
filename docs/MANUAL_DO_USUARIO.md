@@ -72,14 +72,18 @@ Toque em **Pesquisar**, digite parte do nome do produto e toque em **Concluir**.
 1. Na tela da lista, abra a captura pela câmera.
 2. Posicione a etiqueta na área indicada e capture a imagem.
 3. Confira o texto e os dados de produto e preço reconhecidos.
-4. Se a etiqueta apresentar mais de uma opção de preço reconhecida, escolha a opção correta.
+4. No cadastro, escolha a opção de preço aplicável ou corrija o valor manualmente. O aplicativo apresenta separadamente varejo, atacado e preço com cartão Passaí Cred, mesmo quando os valores coincidem.
 5. Revise e confirme os dados antes de salvar o produto.
 
 O reconhecimento pode falhar se a etiqueta estiver desfocada, parcialmente coberta ou fora da área de captura. Confira sempre nome, categoria, peso, quantidade e preço; corrija os dados antes de confirmar quando necessário.
 
+O preço de atacado fica disponível quando a quantidade atinge o mínimo indicado na etiqueta. O aplicativo sugere a opção para você escolher. Se a quantidade cair abaixo do mínimo, escolha outro preço ou informe o valor correto. Se o enquadramento ou a leitura deixar o preço incerto, confira a etiqueta e preencha os dados antes de salvar. Valores equivalentes por kg, litro ou 100 g, caixa fechada e totais de conjuntos impressos na etiqueta ficam fora das opções de venda.
+
 Para venda por kg, se a diferença entre o total original lido e o valor calculado de uma embalagem passar de R$ 1,00, aparece um alerta. Ele mostra os dois valores, o peso por embalagem e o preço por kg, mesmo se você limpar o campo **Total**. Toque em **Corrigir** para voltar à edição ou em **Usar valor calculado** para salvar este item com o valor calculado por embalagem multiplicado pela quantidade. Fechar o alerta ou voltar à edição mantém o item sem salvar.
 
 Se a câmera sugerir peso e preço/kg para um produto vendido por unidade, limpe os dois campos e informe o preço de venda de uma unidade no campo **Total**. Confira a prévia ao alterar a quantidade.
+
+Para um produto a granel com preço por kg, informe o peso de uma embalagem se a etiqueta só trouxer o preço por kg.
 
 ### Categorias
 

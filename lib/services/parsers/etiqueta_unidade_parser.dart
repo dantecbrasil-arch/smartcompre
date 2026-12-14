@@ -1,129 +1,73 @@
 import '../../models/etiqueta_produto.dart';
+import '../../models/leitura_ocr.dart';
 import '../../models/opcao_preco.dart';
+import 'associacao_precos.dart';
+import 'leitura_etiqueta.dart';
 
 class EtiquetaUnidadeParser {
-  static EtiquetaProduto extrair(
-    String texto,
-  ) {
-    String produto = '';
-    String moeda = 'BRL';
-    String total = '';
+  static EtiquetaProduto extrair(String texto) =>
+      extrairLeitura(AssociacaoPrecos(LeituraEtiqueta(LeituraOcr(texto))));
 
-    final linhas = texto.split('\n');
-
-    final numeros = <String>[];
-    final produtos = <String>[];
-    final opcoesPreco = <OpcaoPreco>[];
-
-    String? tipoPrecoAtual;
-
-    for (final linha in linhas) {
-      final l = linha.trim();
-
-      final linhaUpper =
-          l.toUpperCase();
-
-      final linhaNormalizada =
-          linhaUpper.replaceAll(' ', '');    
-
-      if (
-          linhaNormalizada.contains('ATACAD') ||
-          linhaNormalizada.contains('ALACAD')
-         ) {
-        tipoPrecoAtual = 'ATACADO';
+  static EtiquetaProduto extrairLeitura(AssociacaoPrecos associacao) {
+    final leitura = associacao.leitura;
+    final comerciais = associacao.titulos.where(
+      (t) => associacao.campo(t).comercial,
+    );
+    final opcoes = <OpcaoPreco>[];
+    var revisar = associacao.ambiguo;
+    for (final (campo, descricao) in [
+      (CampoEtiqueta.atacado, 'ATACADO'),
+      (CampoEtiqueta.cartao, 'PASSAI CRED'),
+      (CampoEtiqueta.varejo, 'VAREJO'),
+    ]) {
+      final rotulos = comerciais.where((t) => associacao.campo(t) == campo);
+      if (rotulos.isEmpty) continue;
+      final valores = rotulos.map((t) => associacao.pares[t]?.valor).toSet();
+      if (valores.length != 1 || valores.single == null) {
+        revisar = true;
+        continue;
       }
-
-      if (
-         linhaUpper.contains('PASSAI') ||
-         linhaUpper.contains('PAGSAI') ||
-         linhaUpper.contains('PASGAI') ||
-         linhaUpper.contains('PABSAI')
-       ) {
-      tipoPrecoAtual = 'PASSAI';
-      }
-
-      if (
-         linhaNormalizada.contains('VAREJ') ||
-         linhaNormalizada.contains('VAREJA')
-        ) {
-       tipoPrecoAtual = 'VAREJO';
-     }
-
-      if (
-          l.contains(r'R$') ||
-          l.contains('RS') ||
-          l.contains('R5')) {
-        moeda = 'BRL';
-      } else if (l.contains('€')) {
-        moeda = 'EUR';
-      } else if (l.contains(r'$')) {
-        moeda = 'USD';
-      }
-
-      if (
-          l.isNotEmpty &&
-          !RegExp(r'^\d').hasMatch(l)) {
-        produtos.add(l);
-      }
-
-      final matchNumero =
-          RegExp(r'(\d+[,.]\d+)')
-              .firstMatch(l);
-
-      if (matchNumero != null) {
-
-  final valorTexto =
-      matchNumero.group(1)!;
-
-  numeros.add(valorTexto);
-
-  if (tipoPrecoAtual != null) {
-
-    final valor =
-        double.tryParse(
-          valorTexto.replaceAll(',', '.'),
-        );
-
-    if (valor != null) {
-
-      opcoesPreco.add(
+      final atacado = campo == CampoEtiqueta.atacado;
+      final minimo = atacado && leitura.minimos.length == 1
+          ? leitura.minimos.single
+          : null;
+      if (atacado && minimo == null) revisar = true;
+      opcoes.add(
         OpcaoPreco(
-          descricao: tipoPrecoAtual,
-          valor: valor,
+          descricao: descricao,
+          valor: valores.single!,
+          quantidadeMinima: minimo,
+          exigeCartao: campo == CampoEtiqueta.cartao,
         ),
       );
-
-      tipoPrecoAtual = null;
     }
-  }
-}
-
-}
-
-    if (produtos.isNotEmpty) {
-      produtos.sort(
-        (a, b) =>
-            b.length.compareTo(a.length),
-      );
-
-      produto = produtos.first;
+    final precos = associacao.valoresLivres
+        .where((v) => !v.medida && !v.porKg && v.valor! > 0)
+        .toList();
+    final totaisMarcados = associacao.pares.entries
+        .where((p) => associacao.campo(p.key) == CampoEtiqueta.total)
+        .map((p) => p.value.valor!)
+        .toSet();
+    double? total;
+    if (comerciais.isEmpty &&
+        !associacao.ambiguo &&
+        !leitura.temCondicaoDeVenda) {
+      if (totaisMarcados.length == 1) {
+        total = totaisMarcados.single;
+      } else if (totaisMarcados.isEmpty &&
+          precos.length == 1 &&
+          !associacao.auxiliarSemValor) {
+        total = precos.single.valor;
+      }
     }
-
-    if (numeros.isNotEmpty) {
-      total = numeros.first;
-    }
-
+    final nome = leitura.nome(associacao.precosPrincipais);
     return EtiquetaProduto(
-      produto: produto,
-      moeda: moeda,
-      peso: null,
-      precoKg: null,
-      total: total.isNotEmpty
-          ? double.tryParse(
-              total.replaceAll(',', '.'),
-            )
-          : null,
-      opcoesPreco: opcoesPreco,
+      produto: nome,
+      moeda: leitura.moeda,
+      total: total,
+      opcoesPreco: opcoes,
+      requerRevisao:
+          revisar || nome.isEmpty || (total == null && opcoes.isEmpty),
     );
   }
 }

@@ -6,6 +6,7 @@ class EtiquetaProduto {
   final double? peso;
   final double? precoKg;
   final double? total;
+  final bool requerRevisao;
 
   final List<OpcaoPreco> opcoesPreco;
 
@@ -15,6 +16,7 @@ class EtiquetaProduto {
     this.precoKg,
     this.total,
     this.moeda,
+    this.requerRevisao = false,
     this.opcoesPreco = const [],
   });
 

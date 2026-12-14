@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../models/etiqueta_produto.dart';
 import '../models/item_compra.dart';
+import '../models/opcao_preco.dart';
 import '../data/catalogo/catalogo_repository.dart';
 import '../data/catalogo/produto_catalogo.dart';
 import '../core/constants/categorias_por_tipo.dart';
@@ -14,6 +16,8 @@ class CadastroItemScreen extends StatefulWidget {
   final String? moeda;
   final double? peso;
   final String tipoEstabelecimento;
+  final List<OpcaoPreco> opcoesPreco;
+  final bool revisarLeitura;
 
   const CadastroItemScreen({
     super.key,
@@ -23,8 +27,26 @@ class CadastroItemScreen extends StatefulWidget {
     this.precoKg,
     this.total,
     this.moeda,
+    this.opcoesPreco = const [],
+    this.revisarLeitura = false,
     
   });
+
+  CadastroItemScreen.daEtiqueta({
+    Key? key,
+    required EtiquetaProduto etiqueta,
+    required String tipoEstabelecimento,
+  }) : this(
+    key: key,
+    tipoEstabelecimento: tipoEstabelecimento,
+    produto: etiqueta.produto,
+    peso: etiqueta.peso,
+    precoKg: etiqueta.precoKg,
+    total: etiqueta.total,
+    moeda: etiqueta.moeda,
+    opcoesPreco: etiqueta.opcoesPreco,
+    revisarLeitura: etiqueta.requerRevisao,
+  );
 
   @override
   State<CadastroItemScreen> createState() =>
@@ -43,6 +65,7 @@ class _CadastroItemScreenState
   late TextEditingController totalController;
 
   late final double? _totalOcrOriginal;
+  OpcaoPreco? _opcaoSelecionada;
 
       bool erroPeso = false;
       bool erroPreco = false;
@@ -146,8 +169,45 @@ Future<void> _carregarCategorias() async {
   void atualizarTotal() {
     if (_lerValor(pesoController) > 0 && _lerValor(precoController) > 0) {
       totalController.text = _calcularSubtotal(1).toStringAsFixed(2);
+      _opcaoSelecionada = null;
     }
     setState(() {});
+  }
+
+  void _alterarQuantidade(int variacao) {
+    if (quantidade + variacao < 1) return;
+    setState(() {
+      quantidade += variacao;
+      if (_opcaoSelecionada?.disponivelPara(quantidade) == false) {
+        _opcaoSelecionada = null;
+        totalController.clear();
+      }
+    });
+  }
+
+  void _escolherOpcao(OpcaoPreco opcao) {
+    if (!opcao.disponivelPara(quantidade)) return;
+    setState(() {
+      _opcaoSelecionada = opcao;
+      totalController.text = opcao.valor.toStringAsFixed(2);
+    });
+  }
+
+  Widget _mostrarOpcao(OpcaoPreco opcao) {
+    final disponivel = opcao.disponivelPara(quantidade);
+    final condicao = opcao.condicao;
+    return ListTile(
+      title: Text(opcao.descricao),
+      subtitle: Text([
+        _formatarReais(opcao.valor),
+        ?condicao,
+      ].join(' · ')),
+      contentPadding: EdgeInsets.zero,
+      trailing: _opcaoSelecionada == opcao ? const Icon(Icons.check) : null,
+      selected: _opcaoSelecionada == opcao,
+      enabled: disponivel,
+      onTap: disponivel ? () => _escolherOpcao(opcao) : null,
+    );
   }
 
   String _formatarReais(double valor) =>
@@ -180,6 +240,19 @@ Future<void> _carregarCategorias() async {
         const SnackBar(content: Text('INSIRA O PREÇO/KG PARA SALVAR.')),
       );
       return;
+    }
+
+    if (widget.revisarLeitura || widget.opcoesPreco.isNotEmpty) {
+      final subtotal = _calcularSubtotal(quantidade);
+      if (produtoController.text.trim().isEmpty ||
+          !subtotal.isFinite ||
+          subtotal <= 0 ||
+          _opcaoSelecionada?.disponivelPara(quantidade) == false) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('CONFIRA O PRODUTO E INFORME UM PREÇO VÁLIDO.')),
+        );
+        return;
+      }
     }
 
     setState(() {
@@ -364,9 +437,19 @@ TextField(
 
 const SizedBox(height: 16),
 
+if (widget.revisarLeitura)
+  const Text('Confira a leitura e complete os dados antes de salvar.'),
+if (widget.opcoesPreco.isNotEmpty) ...[
+  const Text('Escolha um preço ou informe o valor no campo Total.'),
+  ...widget.opcoesPreco.map(_mostrarOpcao),
+  if (_opcaoSelecionada?.atacado != true &&
+      widget.opcoesPreco.any((opcao) => opcao.atacado && opcao.disponivelPara(quantidade)))
+    const Text('Atacado disponível para esta quantidade.'),
+],
+
 TextField(
   controller: totalController,
-  onChanged: (_) => setState(() {}),
+  onChanged: (_) => setState(() => _opcaoSelecionada = null),
   keyboardType: const TextInputType.numberWithOptions(
     decimal: true,
   ),
@@ -392,13 +475,7 @@ Row(
       MainAxisAlignment.center,
   children: [
     IconButton(
-      onPressed: () {
-        if (quantidade > 1) {
-          setState(() {
-            quantidade--;
-          });
-        }
-      },
+      onPressed: () => _alterarQuantidade(-1),
       icon: const Icon(Icons.remove),
     ),
 
@@ -411,11 +488,7 @@ Row(
     ),
 
     IconButton(
-      onPressed: () {
-        setState(() {
-          quantidade++;
-        });
-      },
+      onPressed: () => _alterarQuantidade(1),
       icon: const Icon(Icons.add),
     ),
   ],

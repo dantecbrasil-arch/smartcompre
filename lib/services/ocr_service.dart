@@ -1,45 +1,38 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
+import '../models/leitura_ocr.dart';
+
 class OCRService {
-  static Future<String> extrairTexto(
-    String caminhoImagem,
-  ) async {
+  static Future<LeituraOcr> extrairLeitura(String caminhoImagem) async {
+    final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
     try {
-
-      debugPrint('OCR INICIO');
-      debugPrint('ARQUIVO: $caminhoImagem');
-
-      final inputImage =
-          InputImage.fromFilePath(caminhoImagem);
-
-      final textRecognizer = TextRecognizer(
-        script: TextRecognitionScript.latin,
+      final resultado = await recognizer.processImage(
+        InputImage.fromFilePath(caminhoImagem),
       );
-
-      debugPrint('ANTES PROCESSIMAGE');
-
-      final resultado =
-          await textRecognizer.processImage(
-        inputImage,
+      return LeituraOcr(
+        resultado.text,
+        linhas: [
+          for (final bloco in resultado.blocks)
+            for (final linha in bloco.lines)
+              LinhaOcr(
+                linha.text,
+                limites: linha.boundingBox,
+                elementos: [
+                  for (final elemento in linha.elements)
+                    ElementoOcr(elemento.text, elemento.boundingBox),
+                ],
+              ),
+        ],
       );
-
-      debugPrint('DEPOIS PROCESSIMAGE');
-
-      await textRecognizer.close();
-
-      debugPrint(
-        'TEXTO ENCONTRADO: ${resultado.text}',
-      );
-
-      return resultado.text;
-
-    } catch (e, stackTrace) {
-
-      debugPrint('ERRO OCR: $e');
-      debugPrint(stackTrace.toString());
-
+    } catch (erro, stackTrace) {
+      debugPrint('ERRO OCR: $erro\n$stackTrace');
       rethrow;
+    } finally {
+      await recognizer.close();
     }
   }
+
+  static Future<String> extrairTexto(String caminhoImagem) async =>
+      (await extrairLeitura(caminhoImagem)).texto;
 }

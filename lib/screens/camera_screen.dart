@@ -8,7 +8,6 @@ import 'package:smartcompre/services/ocr_service.dart';
 import 'package:smartcompre/services/etiqueta_parser.dart';
 import 'package:smartcompre/screens/cadastro_item_screen.dart';
 import 'package:smartcompre/models/item_compra.dart';
-import 'package:smartcompre/models/opcao_preco.dart';
 
 class CameraScreen extends StatefulWidget {
 
@@ -105,6 +104,42 @@ Future<String> recortarCentro(String caminho) async {
   return novoArquivo.path;
 }
 
+  bool _capturando = false;
+
+  Future<void> _capturar() async {
+    if (_capturando) return;
+    setState(() => _capturando = true);
+
+    try {
+      final foto = await _controller!.takePicture();
+      final caminho = await recortarCentro(foto.path);
+      final leitura = await OCRService.extrairLeitura(caminho);
+      final etiqueta = EtiquetaParser.extrairLeitura(leitura);
+      if (!mounted) return;
+
+      setState(() {
+        _produto = etiqueta.produto;
+        _precoKg = etiqueta.precoKg;
+        _total = etiqueta.total;
+      });
+
+      final item = await Navigator.push<ItemCompra>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => CadastroItemScreen.daEtiqueta(
+            etiqueta: etiqueta,
+            tipoEstabelecimento: widget.tipoEstabelecimento,
+          ),
+        ),
+      );
+      if (mounted && item != null) Navigator.pop(context, item);
+    } catch (erro) {
+      debugPrint('ERRO FOTO: $erro');
+    } finally {
+      if (mounted) setState(() => _capturando = false);
+    }
+  }
+
   @override
   void dispose() {
     _controller?.dispose();
@@ -195,157 +230,7 @@ floatingActionButton:
       child: FloatingActionButton(
         backgroundColor: Colors.green,
         elevation: 8,
-        onPressed: () async {
-       
-
-          try {
-            
-            final foto = await _controller!.takePicture();
-
-            debugPrint('====================');
-            debugPrint('FOTO CAPTURADA');
-            debugPrint('CAMINHO: ${foto.path}');
-            debugPrint('====================');
-
-            final caminhoRecortado =
-                await recortarCentro(foto.path);
-
-
-            debugPrint(
-              'IMAGEM RECORTADA: $caminhoRecortado',
-            );
-            final texto =
-               await OCRService.extrairTexto(
-              caminhoRecortado,
-            );
-
-            if (!context.mounted) return;
-
-            debugPrint('====================');
-            debugPrint('TEXTO OCR BRUTO');
-            debugPrint(texto);
-            debugPrint('===================='); 
-
-            final dados = EtiquetaParser.extrair(texto);
-
-            double? totalSelecionado =
-                dados.total;
-
-           
-             for (final opcao in dados.opcoesPreco) {
-              debugPrint(
-                '${opcao.descricao} => ${opcao.valor}',
-              );
-             }
-
-
-             if (dados.temMultiplosPrecos) {
-
-  final opcaoEscolhida =
-      await showDialog<OpcaoPreco>(
-    context: context,
-    builder: (_) {
-      return AlertDialog(
-        title: const Text(
-          'Múltiplos preços',
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: dados.opcoesPreco.map(
-            (opcao) {
-              return ListTile(
-                title: Text(
-                  opcao.descricao,
-                ),
-                subtitle: Text(
-                  'R\$ ${opcao.valor.toStringAsFixed(2)}',
-                ),
-                onTap: () {
-                  Navigator.pop(
-                    context,
-                    opcao,
-                  );
-                },
-              );
-            },
-          ).toList(),
-        ),
-      );
-    },
-  );
-
-  if (!context.mounted) return;
-
-  if (opcaoEscolhida == null) {
-    return;
-  }
-
-  totalSelecionado =
-      opcaoEscolhida.valor;
-
-           debugPrint(
-             'ESCOLHEU: '
-             '${opcaoEscolhida.descricao} '
-             'VALOR=${opcaoEscolhida.valor}',
-            );
-
-            }
-            setState(() {
-              _produto = dados.produto;
-              _precoKg = dados.precoKg;
-              _total = totalSelecionado;
-            });
-
-            debugPrint(
-              'ABRINDO TELA => '
-              'peso=${dados.peso} '
-              'precoKg=${dados.precoKg} '
-              'total=$totalSelecionado',
-            );
-
-            final item = await Navigator.push<ItemCompra>(
-  context,
-  MaterialPageRoute(
-    builder: (_) => 
-    CadastroItemScreen(
-      produto: dados.produto,
-      tipoEstabelecimento:
-          widget.tipoEstabelecimento,
-      peso: dados.peso,
-      precoKg: dados.precoKg,
-      moeda: dados.moeda,
-      total: totalSelecionado,
-    ),
-  ),
-);
-
-if (!context.mounted) return;
-
-if (item != null) {
-  debugPrint(
-    'ITEM RETORNOU => '
-    '${item.produto} | '
-    '${item.categoria} | '
-    '${item.moeda} | '
-    '${item.peso} | '
-    '${item.precoKg} | '
-    '${item.total}',
-  );
-
-  Navigator.pop(context, item);
-}
-
-
-
-
-            debugPrint('====================');
-            debugPrint('OCR RETORNOU');
-            debugPrint(texto);
-            debugPrint('====================');
-          } catch (e) {
-            debugPrint('ERRO FOTO: $e');
-          }
-        },
+        onPressed: _capturando ? null : _capturar,
         child: const Icon(
           Icons.camera_alt,
            size: 50,

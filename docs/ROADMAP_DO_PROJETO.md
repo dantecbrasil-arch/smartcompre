@@ -216,6 +216,7 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 
 ### 19. Evolução do OCR e inteligência artificial
 
+- **Etapa 04A — implementada localmente.** A captura mantém as posições reconhecidas pelo ML Kit para associar títulos e valores. O cadastro apresenta as condições de varejo, atacado e cartão, e encaminha leituras ambíguas para revisão. A validação local cobre geometrias sintéticas, transcrições de nove etiquetas e o fluxo de escolha no cadastro. A validação com as fotos originais em Android permanece pendente.
 - Os cenários atualmente funcionais deverão ser preservados.
 - Deverá ser avaliado o uso de posição, tamanho e contexto dos textos reconhecidos na etiqueta.
 - Preços principais deverão ser distinguidos de informações complementares em letras menores.

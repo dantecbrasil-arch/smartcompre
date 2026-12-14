@@ -1,199 +1,70 @@
 import '../../models/etiqueta_produto.dart';
+import '../../models/leitura_ocr.dart';
+import 'associacao_precos.dart';
+import 'leitura_etiqueta.dart';
 
 class EtiquetaPesoParser {
+  static EtiquetaProduto extrair(String texto) =>
+      extrairLeitura(AssociacaoPrecos(LeituraEtiqueta(LeituraOcr(texto))));
 
-  static EtiquetaProduto extrair(
-    String texto,
-  ) {
-
-    String produto = '';
-    String moeda = 'BRL';
-    String peso = '';
-    String precoKg = '';
-    String total = '';
-
-    final linhas = texto.split('\n');
-
-    final numeros = <String>[];
-    final pesos = <String>[];
-    final produtos = <String>[];
-
-    for (final linha in linhas) {
-
-      final l = linha.trim();
-
-      if (
-          l.contains(r'R$') ||
-          l.contains('RS') ||
-          l.contains('R5')
-    ) {
-
-      moeda = 'BRL';
-
-    } else if (l.contains('€')) {
-
-      moeda = 'EUR';
-
-    } else if (l.contains('\$')) {
-
-      moeda = 'USD';
-
+  static EtiquetaProduto extrairLeitura(AssociacaoPrecos associacao) {
+    final leitura = associacao.leitura;
+    double? valorDe(CampoEtiqueta campo) {
+      final valores = associacao.pares.entries
+          .where((p) => associacao.campo(p.key) == campo)
+          .map((p) => p.value.valor!)
+          .where((valor) => valor > 0)
+          .toSet();
+      return valores.length == 1 ? valores.single : null;
     }
-  
-  }
 
-    
-    for (final linha in linhas) {
+    var peso = valorDe(CampoEtiqueta.peso);
+    var precoKg = valorDe(CampoEtiqueta.precoKg);
+    var total = valorDe(CampoEtiqueta.total);
+    final livres = associacao.valoresLivres.where((v) => v.valor! > 0).toList();
+    final medidas = livres.where((v) => v.medida).toList();
+    if (!associacao.ambiguo && peso == null && medidas.length == 1) {
+      peso = medidas.single.valor;
+    }
 
-  final l = linha.trim();
-
-  if (
-      l.contains(r'R$') ||
-      l.contains('RS') ||
-      l.contains('R5')
-  ) {
-
-    moeda = 'BRL';
-
-  } else if (l.contains('€')) {
-
-    moeda = 'EUR';
-
-  } else if (l.contains('\$')) {
-
-    moeda = 'USD';
-
-  }
-
-  if (
-      l.isNotEmpty &&
-      !l.contains('DATA') &&
-      !l.contains('PESO') &&
-      !l.contains('PES0') &&
-      !l.contains('PRECO') &&
-      !l.contains('PREÇO') &&
-      !l.contains('TOTAL') &&
-      !RegExp(r'^\d').hasMatch(l)
-  ) {
-    produtos.add(l);
-  }
-  if (
-    l.toUpperCase().contains('(L)') ||
-    RegExp(
-      r'\d+[.,]\d+.*k',
-      caseSensitive: false,
-    ).hasMatch(
-      l.replaceAll(' ', ''),
-    )
-) {
-
-  final match =
-      RegExp(r'(\d+[.,]\d+)')
-          .firstMatch(l);
-
-  if (match != null) {
-
-  final valor =
-      double.tryParse(
-        match.group(1)!
-            .replaceAll(',', '.'),
-      ) ?? 0;
-
-  if (valor > 0.05) {
-    pesos.add(match.group(1)!);
-  }
-}
-}
-final matchNumero =
-    RegExp(r'(\d+[,. ]\d+)')
-        .firstMatch(l);
-
-if (matchNumero != null) {
-
-  numeros.add(
-  matchNumero.group(1)!
-      .replaceAll(' ', '.'),
-);
-
-}
-}
-
-if (produtos.isNotEmpty) {
-
-  produtos.sort(
-    (a, b) =>
-        b.length.compareTo(a.length),
-  );
-
-  produto = produtos.first;
-}
-
-if (pesos.isNotEmpty) {
-
-  final match =
-      RegExp(r'(\d+[.,]\d+)')
-          .firstMatch(
-            pesos.first,
-          );
-
-  if (match != null) {
-    peso = match.group(1)!;
-  }
-}
-
-final numerosSemPeso =
-    List<String>.from(numeros);
-
-
-if (peso.isNotEmpty) {
-
-  numerosSemPeso.removeWhere(
-    (n) => n == peso,
-  );
-
-}
-
-if (numerosSemPeso.isNotEmpty) {
-
-  final primeiro =
-      double.tryParse(
-        numerosSemPeso.first
-            .replaceAll(',', '.'),
-      ) ?? 0;
-
-  if (primeiro < 1) {
-    numerosSemPeso.removeAt(0);
-  }
-}
-
-
-
-if (numerosSemPeso.isNotEmpty) {
-  precoKg = numerosSemPeso[0];
-}
-
-if (numerosSemPeso.length > 1) {
-  total = numerosSemPeso[1];
-}
-
+    final precos = livres.where((v) => !v.medida).toList();
+    if (!associacao.ambiguo) {
+      final porKg = precos.where((v) => v.porKg || v.kgAvulso).toList();
+      if (precoKg == null && porKg.length == 1) {
+        precoKg = porKg.single.valor;
+        precos.remove(porKg.single);
+      }
+      if (precoKg == null &&
+          precos.length == 1 &&
+          (leitura.linhasKg.isNotEmpty ||
+              (!leitura.espacial && total != null))) {
+        precoKg = precos.removeLast().valor;
+      }
+      if (!leitura.espacial &&
+          peso != null &&
+          precoKg == null &&
+          total == null &&
+          precos.length == 2) {
+        // Etiquetas de balança sem títulos preservam a ordem do texto.
+        precoKg = precos.removeAt(0).valor;
+      }
+      if (!leitura.espacial &&
+          peso != null &&
+          precoKg != null &&
+          total == null &&
+          precos.length == 1) {
+        total = precos.single.valor;
+      }
+    }
+    final nome = leitura.nome(associacao.precosPrincipais);
     return EtiquetaProduto(
-      produto: produto,
-      moeda: moeda,
-      peso: peso.isNotEmpty
-          ? double.tryParse(
-              peso.replaceAll(',', '.'),
-            )
-          : null,
-      precoKg: precoKg.isNotEmpty
-          ? double.tryParse(
-              precoKg.replaceAll(',', '.'),
-            )
-          : null,
-      total: total.isNotEmpty
-          ? double.tryParse(
-              total.replaceAll(',', '.'),
-            )
-          : null,
+      produto: nome,
+      moeda: leitura.moeda,
+      peso: peso,
+      precoKg: precoKg,
+      total: total,
+      requerRevisao:
+          associacao.ambiguo || nome.isEmpty || peso == null || precoKg == null,
     );
   }
 }
