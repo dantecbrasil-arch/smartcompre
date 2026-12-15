@@ -245,8 +245,13 @@ class LeituraEtiqueta {
     return vertical || horizontal;
   }
 
+  static final _metadadosLoja = _expressao(
+    r'^\s*(?:(?:A\s+)?DATA\s+DE\s+EMISS[AÃ]O\b.*|(?:LJ|LOJA)\.?\s*[:#-]?\s*\d+)\s*$',
+  );
+
   void _lerLinha(int indice, LinhaOcr linha) {
     final texto = linha.texto;
+    if (_metadadosLoja.hasMatch(texto)) return;
     if (_rodape.hasMatch(texto) || _quantidadeMinima.hasMatch(texto)) return;
     if (_unidadeKg.hasMatch(texto.trim())) linhasKg.add(indice);
 

@@ -1,5 +1,9 @@
 # SmartCompre — Conhecimento OCR
 
+## 15/12/2026 — Melancia
+
+Um relato e seu complemento representam uma captura. O texto trazia a loja e a data de emissão, sem o nome. A correção humana identifica a fruta. Não deduzir o produto pelo preço. O cabeçalho “Preco por. lun” antecede duas linhas de venda. Testar com texto e com coordenadas. Manter atacado e varejo de R$ 16,90 separados, pedir revisão e preservar o nome quando impresso.
+
 Registro interno. Evidências originais permanecem no Drive privado. Não incluir imagens nem identificadores de dispositivos no Git.
 
 ## Casos históricos (roadmap, seção 19)

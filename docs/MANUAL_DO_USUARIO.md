@@ -1,5 +1,9 @@
 # SmartCompre — Manual do Usuário
 
+## Conferir o nome na etiqueta
+
+Se o nome não aparecer na foto, confira o produto e preencha o nome antes de salvar. Linhas separadas com a data de emissão ou o número da loja são ignoradas. Quando atacado e varejo têm o mesmo preço, confira a modalidade e a quantidade mínima.
+
 ## Sobre o SmartCompre
 
 O SmartCompre ajuda a organizar compras por estabelecimento. É possível manter estabelecimentos e categorias, criar listas, cadastrar produtos manualmente ou ler informações de etiquetas com a câmera e consultar o histórico de listas.

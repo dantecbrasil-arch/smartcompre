@@ -1,5 +1,9 @@
 # SmartCompre — Roadmap do Projeto
 
+## 15/12/2026 — OCR de etiquetas com dados da loja
+
+Implementado no código após o build 18. Ignorar linhas de emissão e identificação da loja, preservar preços iguais da tabela comercial e solicitar conferência quando falta o nome. Validação em campo pendente.
+
 ## Finalidade e status
 
 Este documento é o registro interno da visão futura e das propostas de evolução do SmartCompre. Não é exibido no aplicativo e não representa autorização para desenvolver qualquer item. O [Manual do Usuário](./MANUAL_DO_USUARIO.md) documenta somente funcionalidades disponíveis e orientações de uso.

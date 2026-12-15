@@ -1,5 +1,13 @@
 # SmartCompre — Status e retomada
 
+Validação de 15/12/2026 após o ajuste de OCR — 164 testes Flutter passaram e `dart analyze --fatal-infos` terminou sem apontamentos. Sem nova instalação.
+
+## Retomada após o build 18 — 15/12/2026
+
+A cópia de desenvolvimento agora é `C:\Users\Usuário\Documents\Codex\2026-12-15\new-chat-3\SmartCompre-Git`. A cópia sem Git abaixo é histórica. O repositório original continua preservado. A base local partiu de 8653a6a. A integração GitHub parte de 21806c2 e preserva o histórico remoto. Antes de sincronizar, comparar as árvores e os commits de feature/ocr-v2. Não forçar o envio do histórico local.
+
+O código inclui a correção da melancia. O APK 1.0.6 build 18 ainda não contém essa correção. O pubspec permanece em 1.0.6+15. Próximo teste no aparelho com nova compilação autorizada — repetir a etiqueta com e sem o nome, conferir os dois preços e verificar a lista salva.
+
 Revisão de 15/12/2026.
 
 ## Ponto de retomada vigente em 15/12/2026 — build 18

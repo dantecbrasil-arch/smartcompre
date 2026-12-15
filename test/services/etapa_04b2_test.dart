@@ -12,6 +12,42 @@ const _nome = 'BATATA PALHA AMAVITA 400g TRAD';
 const _nomeRepetido = 'BATATA PALHA AMMAVITA 400g TRAD';
 
 void main() {
+  test('melancia: emissão e loja não identificam o produto', () {
+    const linhas = [
+      LinhaOcr('RS', limites: Rect.fromLTRB(122, 88, 159, 118)),
+      LinhaOcr('Preco por. lun', limites: Rect.fromLTRB(118, 132, 208, 148)),
+      LinhaOcr('Alacado 16,90', limites: Rect.fromLTRB(117, 144, 206, 159)),
+      LinhaOcr('Varejo 16,90', limites: Rect.fromLTRB(116, 160, 205, 178)),
+      LinhaOcr('16,90', limites: Rect.fromLTRB(217, 42, 379, 121)),
+      LinhaOcr('7897077500013', limites: Rect.fromLTRB(289, 165, 364, 175)),
+      LinhaOcr('LJ 174', limites: Rect.fromLTRB(489, 166, 520, 174)),
+      LinhaOcr(
+        'A DATA DE EMISSAO 14-DEC',
+        limites: Rect.fromLTRB(557, -2, 574, 163),
+      ),
+    ];
+    final texto = linhas.map((linha) => linha.texto).join('\n');
+    for (final leitura in [
+      LeituraOcr(texto),
+      LeituraOcr(texto, linhas: linhas),
+    ]) {
+      final resultado = EtiquetaParser.extrairLeitura(leitura);
+      expect(resultado.produto, isEmpty);
+      expect(resultado.requerRevisao, isTrue);
+      expect(resultado.opcoesPreco.map((opcao) => opcao.valor), [16.90, 16.90]);
+    }
+  });
+
+  test('preserva o nome impresso próximo da data e da loja', () {
+    final resultado = EtiquetaParser.extrairLeitura(
+      LeituraOcr(
+        'MELANCIA BABY\nDATA DE EMISSÃO 14/12/2026\nLJ 174\nR\$ 16,90',
+      ),
+    );
+    expect(resultado.produto, 'MELANCIA BABY');
+    expect(resultado.total, 16.90);
+  });
+
   test('pimenta preserva o total e pede revisão da leitura corrompida', () {
     const texto = 'TOTANL\n/\$/2\n6.32';
     const linhas = [
@@ -20,7 +56,10 @@ void main() {
       LinhaOcr('6.32', limites: Rect.fromLTRB(410, 27, 460, 57)),
     ];
 
-    for (final leitura in [LeituraOcr(texto), LeituraOcr(texto, linhas: linhas)]) {
+    for (final leitura in [
+      LeituraOcr(texto),
+      LeituraOcr(texto, linhas: linhas),
+    ]) {
       final resultado = EtiquetaParser.extrairLeitura(leitura);
 
       expect(resultado.produto, isEmpty);

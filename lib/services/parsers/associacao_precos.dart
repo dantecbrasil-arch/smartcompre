@@ -68,6 +68,24 @@ class AssociacaoPrecos {
       final titulo = leitura.linhas[referencia.linha].texto
           .substring(referencia.inicio, referencia.fim)
           .toUpperCase();
+      // "Preço por 1 un" também pode ser o cabeçalho da tabela de venda.
+      if (RegExp(
+            r'^\s*PRE[CÇ]O\s+POR\.?\s*[1IL]\s*UN\.?\s*$',
+            caseSensitive: false,
+          ).hasMatch(leitura.linhas[referencia.linha].texto) &&
+          [CampoEtiqueta.atacado, CampoEtiqueta.varejo].every(
+            (tipo) => leitura.titulos.any(
+              (t) =>
+                  t.campo == tipo &&
+                  t.linha > referencia.linha &&
+                  leitura.valores.any(
+                    (v) => v.linha == t.linha && v.inicio >= t.fim,
+                  ),
+            ),
+          )) {
+        _descartados.add(referencia);
+        continue;
+      }
       final rodapeTextual =
           !leitura.espacial &&
           (titulo.startsWith('PRE') || titulo.startsWith('VALOR')) &&
@@ -221,6 +239,26 @@ class AssociacaoPrecos {
     final ts = titulos.where((t) => t.limites != null).toList();
     final vs = valores.where((v) => v.limites != null).toList();
     if (ts.isEmpty || vs.isEmpty) return;
+    // Sem caixas por palavra, preços idênticos podem empatar na geometria.
+    if (ts.length == 2 &&
+        ts.every((t) => campo(t).comercial) &&
+        ts.first.linha != ts.last.linha &&
+        vs.map((v) => v.valor).toSet().length == 1 &&
+        ts.every(
+          (t) =>
+              vs.where((v) => v.linha == t.linha).length == 1 &&
+              vs.any(
+                (v) =>
+                    v.linha == t.linha &&
+                    v.inicio >= t.fim &&
+                    _compativel(t, v),
+              ),
+        )) {
+      for (final t in ts) {
+        pares[t] = vs.singleWhere((v) => v.linha == t.linha);
+      }
+      return;
+    }
     // Etiquetas ruidosas demais seguem para revisão em vez de forçar combinações.
     if (ts.length > 12 || vs.length > 14) {
       _incertos.addAll(vs);
