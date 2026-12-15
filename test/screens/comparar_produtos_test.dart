@@ -29,6 +29,123 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() => ListasRepository.listasSalvas = []);
 
+  testWidgets('empate por litro não cria economia fictícia', (tester) async {
+    final fotos = [_ler('SUCO 500 ML', 3), _ler('SUCO 1 L', 6)];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CompararProdutosScreen(
+          tipoEstabelecimento: 'Mercado',
+          capturar: (_) async => fotos.removeAt(0),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _tocar(tester, find.text('Adicionar foto'));
+    await _tocar(tester, find.text('Comparar'));
+    expect(find.text('Empate no preço equivalente.'), findsOneWidget);
+    expect(find.textContaining('Economia'), findsNothing);
+  });
+
+  for (final (a, b, base, conteudo) in [
+    (
+      'SABONETES NEUTROS 4 × 90 G',
+      'SABONETE NEUTROS 90G',
+      BaseComparacao.unidade,
+      4,
+    ),
+    ('SABONETE 4 UNID DE 90G', 'SABONETE 90 GRAMAS', BaseComparacao.unidade, 4),
+    ('SABONETE 4 UND', 'SABONETE', BaseComparacao.unidade, 4),
+    (
+      'SABONETE LÍQUIDO 2 × 500 ML',
+      'SABONETE LÍQUIDO 1 L',
+      BaseComparacao.litro,
+      1000,
+    ),
+    ('ARROZ 2 × 500 GRAMAS', 'ARROZ 1 QUILO', BaseComparacao.quilo, 1000),
+    ('SUCO 4 UN DE 250 MILILITROS', 'SUCO 1 LITRO', BaseComparacao.litro, 1000),
+  ]) {
+    test('compara $a com $b', () {
+      final pacote = OpcaoCapturada(_ler(a, 10));
+      final avulso = OpcaoCapturada(_ler(b, 4));
+      expect(pacote.base, base);
+      expect(pacote.conteudo, conteudo);
+      expect(
+        ComparacaoPrecos.calcular([pacote.oferta, avulso.oferta]).faixas,
+        hasLength(2),
+      );
+    });
+  }
+  test('não equipara gramaturas diferentes nem soma embalagens ambíguas', () {
+    final ofertas = [
+      'SABONETE 4X90G',
+      'SABONETE 120G',
+    ].map((s) => OpcaoCapturada(_ler(s, 8)).oferta).toList();
+    expect(ComparacaoPrecos.calcular(ofertas).faixas, isEmpty);
+    for (final s in [
+      'KIT SABONETE',
+      'SABONETE 4 UN 90G',
+      'SUCO 2X500ML 3X100ML',
+      'KIT 2 UN 4 UN',
+    ]) {
+      expect(OpcaoCapturada(_ler(s, 8)).grupo, isNull, reason: s);
+    }
+  });
+  for (final (nome, preco, outro, valor, rotulo, economia) in [
+    ('SUCO 5 L', 30.0, 'SUCO 1 L', 8.0, '6,00 por litro', '10,00 (25,00%)'),
+    ('ARROZ 1 KG', 8.0, 'ARROZ 500 G', 5.0, '8,00 por kg', '2,00 (20,00%)'),
+    (
+      'SABONETE 4X90G',
+      12.0,
+      'SABONETE 90G',
+      4.0,
+      '3,00 por unidade',
+      '4,00 (25,00%)',
+    ),
+  ]) {
+    testWidgets('mostra preço e economia para $nome', (tester) async {
+      final fotos = [_ler(nome, preco), _ler(outro, valor)];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CompararProdutosScreen(
+            tipoEstabelecimento: 'Mercado',
+            capturar: (_) async => fotos.removeAt(0),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tocar(tester, find.text('Adicionar foto'));
+      expect(find.textContaining(rotulo), findsNothing);
+      await _tocar(tester, find.text('Comparar'));
+      expect(find.textContaining(rotulo), findsOneWidget);
+      expect(find.textContaining(economia), findsOneWidget);
+    });
+  }
+  testWidgets(
+    'três ofertas usam a mais cara como referência mesmo se a intermediária vier antes',
+    (tester) async {
+      final fotos = [
+        _ler('SUCO 2 L', 14),
+        _ler('SUCO 5 L', 30),
+        _ler('SUCO 1 L', 8),
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CompararProdutosScreen(
+            tipoEstabelecimento: 'Mercado',
+            capturar: (_) async => fotos.removeAt(0),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await _tocar(tester, find.text('Adicionar foto'));
+      }
+      await _tocar(tester, find.text('Comparar'));
+      expect(find.textContaining('10,00 (25,00%)'), findsOneWidget);
+      expect(find.text('Referência: SUCO 1 L'), findsOneWidget);
+    },
+  );
+
   test('volume por caixa e litro avulso usam a mesma referência', () {
     final caixa = OpcaoCapturada(_ler('LEITE INTEGRAL CAIXA 12x1L', 62.28));
     final unidade = OpcaoCapturada(_ler('LEITE INTEGRAL 1 L', 5.49));

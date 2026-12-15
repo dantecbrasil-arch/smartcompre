@@ -140,7 +140,15 @@ class OpcaoCapturada {
       return;
     }
 
-    final multiplo = _multiplo.firstMatch(nome);
+    final multiplos = _multiplo.allMatches(nome).toList();
+    final contagens = _unidades.allMatches(nome).toList();
+    if (multiplos.length > 1 || contagens.length > 1) return;
+    final multiplo = multiplos.isEmpty ? null : multiplos.single;
+    if (multiplo != null &&
+        contagens.isNotEmpty &&
+        contagens.single.start != multiplo.start) {
+      return;
+    }
     final medidas = _medida
         .allMatches(nome)
         .where(
@@ -158,13 +166,36 @@ class OpcaoCapturada {
           : int.tryParse(multiplo.group(1)!) ?? 0;
       if (multiplo == null && _unidades.hasMatch(nome)) return;
       final unidade = medida.group(multiplo == null ? 2 : 3)!.toUpperCase();
-      base = unidade.endsWith('L') || unidade.startsWith('LITRO')
+      base =
+          unidade.endsWith('L') ||
+              unidade.startsWith('LITRO') ||
+              unidade.startsWith('MILILITRO')
           ? BaseComparacao.litro
           : BaseComparacao.quilo;
       final valor = double.tryParse(
         medida.group(multiplo == null ? 1 : 2)!.replaceAll(',', '.'),
       );
-      final escala = unidade == 'G' || unidade == 'ML' ? 1 : 1000;
+      final escala =
+          unidade == 'G' ||
+              unidade == 'ML' ||
+              unidade.startsWith('GRAMA') ||
+              unidade.startsWith('MILILITRO')
+          ? 1
+          : 1000;
+      if (_sabonete.hasMatch(nome) &&
+          base == BaseComparacao.quilo &&
+          valor != null &&
+          valor > 0 &&
+          valor * escala <= 1000000000 &&
+          unidades > 0) {
+        final descricao = nome.replaceRange(medida.start, medida.end, '');
+        if (multiplo == null && _pacote.hasMatch(descricao)) return;
+        final gramas = valor * escala;
+        base = BaseComparacao.unidade;
+        conteudo = unidades;
+        grupo = _normalizar('$descricao $gramas G');
+        return;
+      }
       final quantidade = (valor ?? 0) * escala * unidades;
       if (quantidade.isFinite && quantidade > 0 && quantidade <= 1000000000) {
         conteudo = quantidade.round();
@@ -177,12 +208,18 @@ class OpcaoCapturada {
     if (unidades != null && medidas.isEmpty) {
       conteudo = int.tryParse(unidades.group(1)!);
       grupo = _normalizar(nome.replaceRange(unidades.start, unidades.end, ''));
+    } else if (_sabonete.hasMatch(nome) &&
+        !RegExp(r'\d').hasMatch(nome) &&
+        !_pacote.hasMatch(nome)) {
+      conteudo = 1;
+      grupo = _normalizar(nome);
     }
   }
 
   static String? _normalizar(String nome) {
     final valor = nome
         .toUpperCase()
+        .replaceAll(RegExp(r'\bSABONETES\b'), 'SABONETE')
         .replaceAll(RegExp(r'\b(?:CAIXA|PACOTE)\s*(?:COM|DE)?\b'), '')
         .replaceAllMapped(
           RegExp(r'(\d)[ \t]+(?=M\b)'),
@@ -202,16 +239,21 @@ class OpcaoCapturada {
     r'\bFOLHA\s+(?:SIMPLES|DUPLA|TRIPLA)\b',
     caseSensitive: false,
   );
-  static final _medida = RegExp(
-    r'\b(\d+(?:[,.]\d+)?)\s*(KG|G|ML|L|LITROS?)\b',
+  static final _sabonete = RegExp(r'\bSABONETES?\b', caseSensitive: false);
+  static final _pacote = RegExp(
+    r'\b(?:KIT|PACOTE|CAIXA|PACK|COMBO|SABONETES)\b',
     caseSensitive: false,
   );
+  static const _pesoVolume =
+      r'(\d+(?:[,.]\d+)?)\s*(KG|G|ML|L|LITROS?|MILILITROS?|GRAMAS?|QUILOS?|QUILOGRAMAS?)\b';
+  static final _medida = RegExp(r'\b' + _pesoVolume, caseSensitive: false);
   static final _multiplo = RegExp(
-    r'\b(\d+)\s*(?:X|UN(?:IDADES?)?\.?\s+DE)\s*(\d+(?:[,.]\d+)?)\s*(KG|G|ML|L|LITROS?)\b',
+    r'\b(\d+)\s*(?:[X×]|(?:UN(?:ID(?:ADES?)?)?|UND|UNS)\.?\s+DE)\s*' +
+        _pesoVolume,
     caseSensitive: false,
   );
   static final _unidades = RegExp(
-    r'\b(\d+)\s*UN(?:IDADES?)?\.?\b',
+    r'\b(\d+)\s*(?:UN(?:ID(?:ADES?)?)?|UND|UNS)\b\.?',
     caseSensitive: false,
   );
 }

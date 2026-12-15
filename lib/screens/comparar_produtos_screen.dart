@@ -299,15 +299,11 @@ class _CompararProdutosScreenState extends State<CompararProdutosScreen> {
       ofertas,
       indiceReferencia: indice,
     );
-    if (_referencia == null &&
-        resultado.economia == null &&
-        resultado.melhores.isNotEmpty) {
+    if (_referencia == null && resultado.melhores.isNotEmpty) {
       final alternativa = resultado.opcoes.indexWhere(
-        (opcao) =>
-            opcao.estado == EstadoComparacao.comparavel &&
-            !resultado.melhores.contains(opcao),
+        (opcao) => resultado.faixas[opcao] == FaixaPreco.maior,
       );
-      if (alternativa >= 0) {
+      if (alternativa >= 0 && alternativa != indice) {
         referencia = _opcoes[alternativa];
         resultado = ComparacaoPrecos.calcular(
           ofertas,
@@ -331,7 +327,16 @@ class _CompararProdutosScreenState extends State<CompararProdutosScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                 children: [
                   if (_mostrarResultado && economia != null)
-                    _resumo(economia, referencia!),
+                    _resumo(economia, referencia!)
+                  else if (_mostrarResultado &&
+                      resultado.melhores.isNotEmpty &&
+                      resultado.melhores.length == resultado.faixas.length)
+                    const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Text('Empate no preço equivalente.'),
+                      ),
+                    ),
                   for (final (i, opcao) in _opcoes.indexed)
                     _cartao(opcao, resultado.opcoes[i], resultado, referencia),
                 ],
@@ -507,10 +512,8 @@ class _CompararProdutosScreenState extends State<CompararProdutosScreen> {
               Text(
                 opcao.base == BaseComparacao.cemMetros
                     ? '${_formatarMetros(conteudo / 100)} m no total'
-                    : '$conteudo ${_medida(opcao.base)} por embalagem',
-                style: opcao.base == BaseComparacao.cemMetros
-                    ? const TextStyle(fontWeight: FontWeight.bold)
-                    : null,
+                    : '${_conteudoLegivel(conteudo, opcao.base)} por embalagem',
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             if (preco != null)
               Text('${_dinheiro(preco.valor, moeda)} por embalagem'),
@@ -592,6 +595,16 @@ class _CompararProdutosScreenState extends State<CompararProdutosScreen> {
       child: cartao,
     );
   }
+}
+
+String _conteudoLegivel(int valor, BaseComparacao base) {
+  if (valor >= 1000 &&
+      (base == BaseComparacao.litro || base == BaseComparacao.quilo)) {
+    final unidade = base == BaseComparacao.litro ? 'L' : 'kg';
+    return '${_formatarMetros(valor / 1000)} $unidade';
+  }
+  if (valor == 1 && base == BaseComparacao.unidade) return '1 unidade';
+  return '$valor ${_medida(base)}';
 }
 
 String _formatarMetros(double metros) =>

@@ -83,14 +83,18 @@ Toque em **Pesquisar**, digite parte do nome do produto e toque em **Concluir**.
 
 ### Comparar produtos pela etiqueta
 
-1. Abra uma lista e toque em **Comparar**. Fotografe a primeira etiqueta e use **Adicionar foto** para capturar outras.
-2. Confira conteúdo, preço e condições de venda. Quando faltarem dados ou as opções forem diferentes, use **Conferir** para corrigir os campos ou confirmar se os produtos são comparáveis. Para rolos, confira também folha e metragem.
-3. Observe o menor preço equivalente, a referência e o valor a pagar pelas embalagens inteiras. Entre as opções comparáveis, cartões em verde-claro indicam o menor preço equivalente, em amarelo-claro indicam preço intermediário, e em vermelho-claro indicam o maior. As condições de atacado e cartão precisam ser atendidas. Remova uma opção quando quiser recalcular.
-Se a etiqueta trouxer a quantidade de rolos e o comprimento de cada um, o cartão mostra o total da embalagem em metros. Por exemplo, **36 rolos × 20 m = 720 m no total**. A metragem total ajuda a comparar o conteúdo quando os pacotes têm quantidades de rolos diferentes.
-
-Depois de duas fotos, toque em **Comparar** ou adicione uma terceira foto antes de comparar. Para rolos com comprimentos diferentes, confira se a folha e a largura são iguais antes de tocar no botão. O resultado usa o preço por 100 m. O total de metros aparece em negrito.
-
+1. Abra a lista, toque em **Comparar** e fotografe a primeira etiqueta. Use **Adicionar foto** para incluir a segunda e, se quiser, a terceira.
+2. Confira as medidas e as condições de venda. Use **Conferir** quando faltar uma informação ou o produto for diferente. Para rolos com comprimentos diferentes, confirme o tipo de folha e a largura.
+3. Toque em **Comparar**. O verde mostra o menor preço equivalente, o vermelho indica o maior e o amarelo identifica uma opção intermediária. Preços equivalentes iguais ficam na mesma faixa. Se todos empatarem, o app informa o empate.
 4. Toque em **Escolher** para adicionar a opção diretamente ao carrinho pelo preço de venda. O app usa a categoria do catálogo ou Outros. Se a leitura precisar de revisão, confira os dados e toque novamente em **Escolher**.
+
+#### Como ler o resultado
+
+- **Líquidos e alimentos.** Compare pelo preço por litro ou por quilo. Uma caixa com 2 × 500 ml contém 1 L.
+- **Sabonetes.** Compare o preço de cada barra quando a gramatura for igual. Uma embalagem com 4 × 90 g por R$ 12,00 custa R$ 3,00 por barra. Confira quantidades incertas e gramaturas diferentes antes de decidir. Sabonete líquido com volume indicado usa o preço por litro.
+- **Papel.** Confira a metragem em negrito. Por exemplo, **36 rolos × 20 m = 720 m no total**. Para comprimentos diferentes o resultado usa o preço por 100 m.
+- **Economia.** O app usa como referência a opção comparável com maior preço equivalente. Para mudar, toque em **Usar como referência**. Por exemplo, 5 L por R$ 30,00 custam R$ 10,00 a menos que cinco embalagens de 1 L a R$ 8,00 cada. A economia é de 25%. Quando as embalagens inteiras deixam sobra, a economia é proporcional. Confira o valor a pagar e o excedente.
+
 
 ### Captura de etiquetas pela câmera
 

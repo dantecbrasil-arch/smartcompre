@@ -1,5 +1,9 @@
 # SmartCompre — Roadmap do Projeto
 
+## 15/12/2026 — Etapa 2 do comparador
+
+Implementada a leitura de embalagens múltiplas com ×, medidas por extenso e contagens abreviadas. Sabonetes em barra com gramatura igual usam preço por unidade. A referência automática considera o maior preço equivalente entre as opções comparáveis. Empates totais têm aviso. Próxima validação em Android com duas e três fotos, conferência das condições e inclusão na lista.
+
 ## 15/12/2026 — Estabilização do OCR
 
 Implementada a revisão de medidas ambíguas em etiquetas de unidade e balança. Testes automatizados cobrem texto e posição. Conferência com câmera pendente.

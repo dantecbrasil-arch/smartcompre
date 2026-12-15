@@ -1,5 +1,11 @@
 # SmartCompre — Status e retomada
 
+## 15/12/2026 — Etapa 2 validada em testes automatizados
+
+Comparador por unidade, litro, quilo e metragem. Conteúdo em destaque, empate explícito e economia em relação à oferta comparável mais cara por medida, com possibilidade de referência manual. Contagens conflitantes exigem conferência. O preço de venda continua sendo enviado à lista.
+
+Passaram os 190 testes Flutter, incluindo 12 novos. A análise estática do Dart terminou sem apontamentos. O comando flutter analyze encontrou uma falha de protocolo na inicialização do servidor de análise. Ainda falta validar com câmera em uma nova compilação. O build 18 não inclui as etapas 1 e 2.
+
 ## 15/12/2026 — Estabilização do OCR e revisão de privacidade
 
 - O reconhecimento sinaliza medidas ambíguas sem converter letras em números. O peso explícito da balança continua disponível.
