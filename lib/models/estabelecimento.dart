@@ -6,6 +6,7 @@ class Estabelecimento {
   final String tipo;
 
   final String? placeId;
+  final String? linkMapa;
 
   final double? latitude;
   final double? longitude;
@@ -17,6 +18,7 @@ class Estabelecimento {
     required this.cidade,
     required this.tipo,
     this.placeId,
+    this.linkMapa,
     this.latitude,
     this.longitude,
   });
@@ -29,6 +31,7 @@ class Estabelecimento {
       'cidade': cidade,
       'tipo': tipo,
       'placeId': placeId,
+      if (linkMapa != null) 'linkMapa': linkMapa,
       'latitude': latitude,
       'longitude': longitude,
     };
@@ -44,6 +47,7 @@ class Estabelecimento {
       cidade: map['cidade'],
       tipo: map['tipo'],
       placeId: map['placeId'],
+      linkMapa: map['linkMapa'] as String?,
       latitude: map['latitude'],
       longitude: map['longitude'],
     );

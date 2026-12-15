@@ -42,10 +42,18 @@ Na versão gratuita, a faixa **Publicidade simulada** aparece abaixo da barra de
 O cadastro de estabelecimentos pode ser aberto pelo campo Estabelecimento na tela inicial.
 
 1. Toque no campo Estabelecimento.
-2. Use a pesquisa ou percorra a lista, apresentada em ordem alfabética.
+2. Use **Buscar nos cadastrados** para filtrar por nome, endereço, cidade ou tipo. A lista aparece em ordem alfabética.
 3. Toque em um estabelecimento para selecioná-lo.
 4. Para cadastrar um novo, use o botão de adicionar e informe nome, cidade, endereço e tipo.
-5. Selecione um estabelecimento cadastrado para acessar as opções de edição e exclusão.
+5. Use os ícones ao lado do nome para editar ou excluir.
+
+#### Pesquisar uma filial na internet
+
+1. Toque em **+**, digite o nome e, se souber, a cidade. Toque em **Pesquisar na internet**. O SmartCompre envia a pesquisa ao Google Maps, que pode abrir no aplicativo ou no navegador. Você também pode preencher o formulário manualmente, sem internet.
+2. Confira a filial no mapa. No Android, use **Compartilhar** e escolha **SmartCompre**. Outra opção é voltar ao cadastro, tocar em **Colar dados ou link**, colar o texto e tocar em **Visualizar**.
+3. Confira as sugestões. O formato mais simples é uma linha com o nome, outra com rua, número e bairro e a última com cidade e UF, por exemplo, Cidade Exemplo - SP. Um link curto pode vir sem nenhum desses dados.
+4. Toque em **Usar dados** ou **Descartar**. Só os campos recebidos são preenchidos. Complete o que faltar, confira o tipo e toque em **Salvar**. Se a filial já tiver o mesmo link ou a mesma combinação de nome, endereço e cidade, confira o cadastro existente.
+5. Se guardou um link, use **Ver no mapa** para reabrir a localização. Para desvincular o endereço da internet, edite o estabelecimento, toque em **Remover link** e salve.
 
 O tipo escolhido determina as categorias padrão e personalizadas disponíveis para os produtos daquela lista.
 

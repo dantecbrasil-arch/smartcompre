@@ -1,5 +1,11 @@
 # SmartCompre — Status e retomada
 
+## 15/12/2026 — Pesquisa pública de estabelecimentos
+
+O formulário abre o Google Maps com o nome e a cidade fornecidos. No Android, o SmartCompre recebe texto compartilhado. Também aceita colagem manual e só grava após confirmação. Um link curto pode fornecer apenas uma referência ao mapa. A versão atual não descobre as coordenadas nem consulta o GPS.
+
+Os 226 testes Flutter passaram, incluindo 12 novos. Análise Flutter sem apontamentos. A atividade Kotlin compilou isoladamente e o manifesto contém o filtro de texto. Não foi gerado APK nem executado teste em aparelho. Ainda falta validar a busca real, o retorno do Maps com o formulário aberto e a abertura pelo menu Compartilhar em Android.
+
 ## 15/12/2026 — Análise Flutter restabelecida
 
 As falhas de inicialização descritas abaixo são históricas. O Flutter 3.44.8 instalado usava o comprimento em caracteres no cabeçalho da mensagem enviada ao servidor. Um caminho com acento ocupa mais bytes em UTF-8. O script [analisar.ps1](../tool/analisar.ps1) passa a raiz explicitamente, usando os nomes curtos disponíveis no Windows e conferindo se o caminho aponta para a mesma pasta. Não requer mover o projeto nem alterar o SDK instalado.

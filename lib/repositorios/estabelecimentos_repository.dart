@@ -47,6 +47,7 @@ class EstabelecimentosRepository {
         cidade: estabelecimento.cidade,
         tipo: tipoNovo,
         placeId: estabelecimento.placeId,
+        linkMapa: estabelecimento.linkMapa,
         latitude: estabelecimento.latitude,
         longitude: estabelecimento.longitude,
       );

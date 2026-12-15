@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'services/pesquisa_estabelecimento.dart';
 import 'screens/produtos_screen.dart';
 import 'screens/categorias_screen.dart';
 import 'screens/listas_screen.dart';
@@ -89,6 +91,40 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     EnvioRelatosOcr.instancia.iniciar();
+    PesquisaEstabelecimento.canal.setMethodCallHandler((call) async {
+      if (call.method == 'recebido') await _receberLocal();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _receberLocal());
+  }
+
+  Future<void> _receberLocal() async {
+    if (!mounted) return;
+    try {
+      final texto = await PesquisaEstabelecimento.canal.invokeMethod<String>(
+        'consumir',
+      );
+      if (!mounted || texto == null || texto.trim().isEmpty) return;
+      final receber = PesquisaEstabelecimento.receberNaPagina;
+      if (receber != null) {
+        receber(texto);
+      } else {
+        await Navigator.of(context).push<Estabelecimento>(
+          MaterialPageRoute(
+            builder: (_) => EstabelecimentosPage(compartilhado: texto),
+          ),
+        );
+      }
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Cole os dados no cadastro de estabelecimento.'),
+          ),
+        );
+      }
+    }
   }
 
   Future<String?> _enviarRelatosAnteriores() async {
@@ -157,11 +193,13 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Pasta automática dos relatos'),
-        content: Text(vinculada
-            ? 'Desligar interrompe a criação de novos ZIPs na pasta vinculada. Os relatos locais e os ZIPs já criados serão mantidos.'
-            : 'Se você autorizar uma pasta, cada novo relato também criará um ZIP nela. '
-              'Se escolher uma pasta em nuvem, o provedor poderá sincronizar esses arquivos. '
-              'Você pode desligar essa opção a qualquer momento.'),
+        content: Text(
+          vinculada
+              ? 'Desligar interrompe a criação de novos ZIPs na pasta vinculada. Os relatos locais e os ZIPs já criados serão mantidos.'
+              : 'Se você autorizar uma pasta, cada novo relato também criará um ZIP nela. '
+                    'Se escolher uma pasta em nuvem, o provedor poderá sincronizar esses arquivos. '
+                    'Você pode desligar essa opção a qualquer momento.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -192,6 +230,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    PesquisaEstabelecimento.canal.setMethodCallHandler(null);
     localController.dispose();
     listaController.dispose();
     super.dispose();

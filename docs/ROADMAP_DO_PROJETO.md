@@ -77,6 +77,8 @@ O objetivo de longo prazo do SmartCompre é evoluir de um aplicativo de listas e
   - Destacar menores preços e economia potencial.
   - Tratar produtos sem preço disponível sem inventar valores.
 - **D. Pesquisa e cadastro de estabelecimentos**
+  - **15/12/2026 — primeira etapa implementada no código.** Pesquisa pública por nome e cidade com [Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started), recebimento de texto pelo Android e colagem com revisão. Preservar o cadastro manual. Sem consulta ao Places, chave de API, resolução automática de links curtos ou permissão de GPS.
+  - O link opcional identifica a localização para reabertura. A identificação por Place ID e a validação de coordenadas continuam futuras. Validar o compartilhamento real, os formatos enviados pelo Maps e filiais homônimas antes de distribuir.
   - Oferecer pesquisa de estabelecimentos usando Google Places ou serviço apropriado do Google.
   - Permitir selecionar e confirmar o estabelecimento correto.
   - Preencher nome, endereço, cidade e localização, quando disponíveis.

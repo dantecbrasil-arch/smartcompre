@@ -40,8 +40,42 @@ class MainActivity : FlutterActivity() {
     private var monitorRede: ConnectivityManager.NetworkCallback? = null
     private val conectividade get() = requireNotNull(getSystemService(ConnectivityManager::class.java))
 
+    private var locais: MethodChannel? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == Intent.ACTION_SEND) locais?.invokeMethod("recebido", null)
+    }
+
+    private fun consumirLocal(): String? {
+        val recebido = intent ?: return null
+        if (recebido.action != Intent.ACTION_SEND || recebido.type != "text/plain") return null
+        val texto = recebido.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim()
+        recebido.removeExtra(Intent.EXTRA_TEXT)
+        return texto?.takeIf { it.isNotEmpty() && it.length <= 8192 }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        locais = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "smartcompre/estabelecimentos")
+        locais?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "consumir" -> result.success(consumirLocal())
+                "abrir" -> {
+                    val url = Uri.parse(call.arguments as? String ?: "")
+                    val permitido = url.scheme == "https" && url.host in setOf(
+                        "maps.app.goo.gl", "goo.gl", "maps.google.com", "maps.google.com.br",
+                        "google.com", "google.com.br", "www.google.com", "www.google.com.br"
+                    )
+                    result.success(permitido && runCatching {
+                        startActivity(Intent(Intent.ACTION_VIEW, url))
+                        true
+                    }.getOrDefault(false))
+                }
+                else -> result.notImplemented()
+            }
+        }
         val canal = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CANAL)
         canal.setMethodCallHandler { chamada, resposta ->
                 when (chamada.method) {
@@ -107,6 +141,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        locais?.setMethodCallHandler(null)
+        locais = null
         monitorRede?.let { runCatching { conectividade.unregisterNetworkCallback(it) } }
         monitorRede = null
         super.cleanUpFlutterEngine(flutterEngine)

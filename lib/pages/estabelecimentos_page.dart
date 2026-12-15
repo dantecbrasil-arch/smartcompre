@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/pesquisa_estabelecimento.dart';
 
 import '../core/utils/ordenacao_alfabetica.dart';
 import '../models/estabelecimento.dart';
@@ -209,7 +210,8 @@ String _normalizarEndereco(String valor) {
 }
 
 class EstabelecimentosPage extends StatefulWidget {
-  const EstabelecimentosPage({super.key});
+  final String? compartilhado;
+  const EstabelecimentosPage({super.key, this.compartilhado});
 
   @override
   State<EstabelecimentosPage> createState() => _EstabelecimentosPageState();
@@ -220,11 +222,41 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
 
   List<Estabelecimento> _estabelecimentos = [];
   String _filtro = '';
+  final _recebido = ValueNotifier<String?>(null);
+  bool _emCadastro = false;
 
   @override
   void initState() {
     super.initState();
     _carregar();
+    PesquisaEstabelecimento.receberNaPagina = _receber;
+    if (widget.compartilhado != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _receber(widget.compartilhado!);
+      });
+    }
+  }
+
+  void _receber(String dados) {
+    _recebido.value = dados;
+    if (!_emCadastro) _abrirCadastro();
+  }
+
+  @override
+  void dispose() {
+    if (PesquisaEstabelecimento.receberNaPagina == _receber) {
+      PesquisaEstabelecimento.receberNaPagina = null;
+    }
+    _recebido.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verMapa(String link) async {
+    if (!await PesquisaEstabelecimento.abrir(link) && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível abrir o mapa.')),
+      );
+    }
   }
 
   Future<void> _carregar() async {
@@ -240,6 +272,8 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
   }
 
   Future<void> _abrirCadastro({Estabelecimento? estabelecimento}) async {
+    if (_emCadastro) return;
+    _emCadastro = true;
     final tiposDisponiveis =
         await TiposEstabelecimentoRepository.carregarTodos();
 
@@ -264,6 +298,9 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
 
     String tipoSelecionado =
         estabelecimento?.tipo ?? TiposEstabelecimento.mercado;
+    String? link = estabelecimento?.linkMapa;
+    String? aviso;
+    bool salvando = false;
 
     await showDialog(
       context: context,
@@ -271,11 +308,151 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('Novo Estabelecimento'),
+              title: Text(
+                estabelecimento == null
+                    ? 'Novo Estabelecimento'
+                    : 'Editar estabelecimento',
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.travel_explore),
+                      label: const Text('Pesquisar na internet'),
+                      onPressed: () async {
+                        if (nomeController.text.trim().isEmpty) {
+                          setDialogState(
+                            () => aviso =
+                                'Digite o nome e, se souber, a cidade para pesquisar.',
+                          );
+                          return;
+                        }
+                        final url = PesquisaEstabelecimento.pesquisa(
+                          nomeController.text,
+                          cidadeController.text,
+                        );
+                        final abriu = await PesquisaEstabelecimento.abrir(
+                          url.toString(),
+                        );
+                        if (!context.mounted) return;
+                        setDialogState(
+                          () => aviso = abriu
+                              ? 'No Google Maps, use Compartilhar → SmartCompre ou cole os dados aqui.'
+                              : 'Não foi possível abrir o Google Maps. Você pode cadastrar manualmente.',
+                        );
+                      },
+                    ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.content_paste),
+                      label: const Text('Colar dados ou link'),
+                      onPressed: () async {
+                        String entrada = '';
+                        final dados = await showDialog<String>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Dados da filial'),
+                            content: TextField(
+                              autofocus: true,
+                              minLines: 3,
+                              maxLines: 6,
+                              maxLength: 8192,
+                              decoration: const InputDecoration(
+                                hintText:
+                                    'Nome\nRua, número e bairro\nCidade - UF\nLink do Google Maps',
+                              ),
+                              onChanged: (v) => entrada = v,
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text('Cancelar'),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.pop(ctx, entrada),
+                                child: const Text('Visualizar'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (context.mounted && dados != null) {
+                          _recebido.value = dados;
+                        }
+                      },
+                    ),
+                    ValueListenableBuilder<String?>(
+                      valueListenable: _recebido,
+                      builder: (_, recebido, _) {
+                        if (recebido == null) return const SizedBox.shrink();
+                        final sugestao = PesquisaEstabelecimento.interpretar(
+                          recebido,
+                        );
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Confira antes de preencher',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                if (sugestao == null)
+                                  const Text(
+                                    'Cole um endereço ou um único link do Google Maps.',
+                                  )
+                                else ...[
+                                  if (sugestao.nome.isNotEmpty)
+                                    Text('Nome: ${sugestao.nome}'),
+                                  if (sugestao.endereco.isNotEmpty)
+                                    Text('Endereço: ${sugestao.endereco}'),
+                                  if (sugestao.cidade.isNotEmpty)
+                                    Text('Cidade: ${sugestao.cidade}'),
+                                  if (sugestao.link != null) ...[
+                                    Text(
+                                      sugestao.link!,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    if (sugestao.endereco.isEmpty)
+                                      const Text(
+                                        'O link não traz o endereço completo. Preencha o que faltar.',
+                                      ),
+                                  ],
+                                  FilledButton.tonal(
+                                    onPressed: () {
+                                      setDialogState(() {
+                                        if (sugestao.nome.isNotEmpty) {
+                                          nomeController.text = sugestao.nome;
+                                        }
+                                        if (sugestao.endereco.isNotEmpty) {
+                                          enderecoController.text =
+                                              sugestao.endereco;
+                                        }
+                                        if (sugestao.cidade.isNotEmpty) {
+                                          cidadeController.text =
+                                              sugestao.cidade;
+                                        }
+                                        link = sugestao.link ?? link;
+                                        aviso =
+                                            'Confira a filial e os campos antes de salvar.';
+                                        _recebido.value = null;
+                                      });
+                                    },
+                                    child: const Text('Usar dados'),
+                                  ),
+                                ],
+                                TextButton(
+                                  onPressed: () => _recebido.value = null,
+                                  child: const Text('Descartar'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    if (aviso != null) Text(aviso!),
                     TextField(
                       controller: nomeController,
                       decoration: const InputDecoration(labelText: 'Nome'),
@@ -314,6 +491,19 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
                       controller: enderecoController,
                       decoration: const InputDecoration(labelText: 'Endereço'),
                     ),
+                    if (link != null)
+                      Wrap(
+                        children: [
+                          TextButton(
+                            onPressed: () => _verMapa(link!),
+                            child: const Text('Ver no mapa'),
+                          ),
+                          TextButton(
+                            onPressed: () => setDialogState(() => link = null),
+                            child: const Text('Remover link'),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -326,11 +516,22 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
                 ),
                 ElevatedButton(
                   onPressed: () async {
+                    if (salvando) return;
+                    if (_recebido.value != null) {
+                      setDialogState(
+                        () => aviso =
+                            'Use ou descarte os dados recebidos antes de salvar.',
+                      );
+                      return;
+                    }
                     final nomeNormalizado = _normalizarNomeEstabelecimento(
                       nomeController.text,
                     );
 
                     if (nomeNormalizado.isEmpty) {
+                      setDialogState(
+                        () => aviso = 'Informe o nome do estabelecimento.',
+                      );
                       return;
                     }
 
@@ -341,7 +542,26 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
                       enderecoController.text,
                     );
 
+                    salvando = true;
                     final lista = await _repository.carregar();
+                    if (!context.mounted) return;
+                    final candidato = PesquisaEstabelecimento(
+                      nome: nomeNormalizado,
+                      endereco: enderecoNormalizado,
+                      cidade: cidadeNormalizada,
+                      link: link,
+                    );
+                    if (lista.any(
+                      (e) =>
+                          e.id != estabelecimento?.id && candidato.coincide(e),
+                    )) {
+                      salvando = false;
+                      setDialogState(
+                        () => aviso =
+                            'Esta filial já está cadastrada. Confira o endereço e o link.',
+                      );
+                      return;
+                    }
 
                     if (estabelecimento != null) {
                       final index = lista.indexWhere(
@@ -356,6 +576,7 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
                           cidade: cidadeNormalizada,
                           tipo: tipoSelecionado,
                           placeId: estabelecimento.placeId,
+                          linkMapa: link,
                           latitude: estabelecimento.latitude,
                           longitude: estabelecimento.longitude,
                         );
@@ -364,6 +585,7 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
                       lista.add(
                         Estabelecimento(
                           id: DateTime.now().millisecondsSinceEpoch.toString(),
+                          linkMapa: link,
                           nome: nomeNormalizado,
                           endereco: enderecoNormalizado,
                           cidade: cidadeNormalizada,
@@ -388,13 +610,16 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
         );
       },
     );
+    _emCadastro = false;
+    if (mounted) _recebido.value = null;
   }
 
   @override
   Widget build(BuildContext context) {
     final estabelecimentosFiltrados = ordenarAlfabeticamente(
       _estabelecimentos.where((e) {
-        final texto = '${e.nome} ${e.endereco} ${e.tipo}'.toLowerCase();
+        final texto = '${e.nome} ${e.endereco} ${e.cidade} ${e.tipo}'
+            .toLowerCase();
 
         return texto.contains(_filtro.toLowerCase());
       }),
@@ -414,7 +639,7 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
             padding: const EdgeInsets.all(12),
             child: TextField(
               decoration: const InputDecoration(
-                hintText: 'Pesquisar estabelecimento',
+                hintText: 'Buscar nos cadastrados',
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),
@@ -501,8 +726,16 @@ class _EstabelecimentosPageState extends State<EstabelecimentosPage> {
 
                         subtitle: Text(
                           '📍 ${estabelecimento.endereco.isEmpty ? "Endereço não informado" : estabelecimento.endereco}\n'
-                          '🏷 ${estabelecimento.tipo}',
+                          '${estabelecimento.cidade.isEmpty ? "" : "${estabelecimento.cidade} · "}${estabelecimento.tipo}',
                         ),
+                        trailing: estabelecimento.linkMapa == null
+                            ? null
+                            : IconButton(
+                                tooltip: 'Ver no mapa',
+                                icon: const Icon(Icons.map_outlined),
+                                onPressed: () =>
+                                    _verMapa(estabelecimento.linkMapa!),
+                              ),
 
                         onTap: () {
                           Navigator.pop(context, estabelecimento);
