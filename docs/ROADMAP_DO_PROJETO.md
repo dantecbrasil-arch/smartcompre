@@ -241,6 +241,8 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 
 **Canal de sugestões e diagnóstico por tentativa.** Planejado, com implementação pendente de autorização.
 
+**Evidência de campo — 15/12/2026:** a pasta privada de diagnóstico contém sete arquivos ZIP recebidos, incluindo dois posteriores à última conferência. Há relatos de uso da versão 1.0.6+15, enquanto o pubspec da branch remota ainda declara 1.0.5+14. A existência dos arquivos confirma recebimento de evidências, não a implementação integral do canal descrito abaixo. Reconciliar código local, versão, consentimento, fila e associação de correções antes de atualizar o status funcional. Agrupar por `relatoOriginalId`; complementos não são novos erros. Não publicar recortes ou dados pessoais no Git.
+
 - Oferecer um canal para sugestões e problemas, com anexo opcional. Na conferência de qualquer captura, desde a primeira tentativa, disponibilizar **Informar erro de leitura** em um toque, inclusive quando o OCR não encontrar texto ou preço. Destacar o botão após tentativas frustradas. Repetir a captura nunca disparará envio automático.
 - Exibir confirmação discreta do registro, sem formulário obrigatório. Enviar em segundo plano ou colocar em fila quando estiver offline, permitindo que a pessoa continue comprando.
 - Com autorização específica para diagnóstico, registrar por tentativa o identificador, o texto bruto do OCR, a interpretação original, preços alternativos, peso ou unidade, a versão do aplicativo, dados técnicos mínimos e a sequência de tentativas. O recorte será opcional segundo a seção 18. Associar a correção posterior ao identificador da tentativa correspondente.
