@@ -38,7 +38,7 @@ Desenvolver e aprimorar o aplicativo SmartCompre para Android.
 12. Não fazer refatorações, melhorias extras ou mudanças de interface fora do escopo autorizado.
 13. Preservar cálculos, regras de negócio, navegação, persistência e compatibilidade dos dados.
 14. Explicar quais arquivos serão modificados antes de qualquer alteração.
-15. Após cada alteração, executar flutter analyze, quando autorizado, e apresentar o resultado.
+15. Após cada alteração, executar a análise Flutter autorizada. No Windows usar `./tool/analisar.ps1`. No Work com cópia preparada e gravável do SDK, usar `./tool/analisar.ps1 -SdkRoot (Resolve-Path ../flutter-test-sdk).Path` a partir da raiz se essa pasta existir. O script usa o caminho curto quando necessário e executa a análise sem atualizar dependências. Conferir a saída e o código de retorno. Não substituir a análise Flutter pela análise Dart.
 16. Apresentar o diff completo dos arquivos modificados.
 17. Informar riscos de regressão e sugerir testes funcionais.
 18. Não executar flutter pub get, builds ou atualizações de dependências sem necessidade justificada e autorização.

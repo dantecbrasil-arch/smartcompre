@@ -1,5 +1,13 @@
 # SmartCompre — Status e retomada
 
+## 15/12/2026 — Análise Flutter restabelecida
+
+As falhas de inicialização descritas abaixo são históricas. O Flutter 3.44.8 instalado usava o comprimento em caracteres no cabeçalho da mensagem enviada ao servidor. Um caminho com acento ocupa mais bytes em UTF-8. O script [analisar.ps1](../tool/analisar.ps1) passa a raiz explicitamente, usando os nomes curtos disponíveis no Windows e conferindo se o caminho aponta para a mesma pasta. Não requer mover o projeto nem alterar o SDK instalado.
+
+No ambiente de trabalho, usar a opção `-SdkRoot` com uma cópia preparada e gravável do SDK. Ela executa o analisador Flutter com cache isolado durante o comando. O fluxo exige dependências já resolvidas, mantém avisos e informações como falhas e devolve o código de saída. Se o Windows não tiver nomes curtos disponíveis, o script avisa e tenta o caminho original.
+
+Validação de controle com erro temporário de tipo detectado em teste. Após a remoção, a análise Flutter passou sem apontamentos, inclusive em sessão nova. A suíte Flutter passou nos 214 testes. Nenhum APK gerado.
+
 ## 15/12/2026 — Catálogo offline de Mercado
 
 O cadastro sugere setor por nome e reconhece 13 embalagens pelo GTIN. O comparador usa o setor pelo nome quando não há cadastro pessoal. A base inclui 421 termos em 14 setores, além da opção Outros. [Critérios e fontes](ESTUDO_CATALOGO_GTIN.md).
