@@ -1,5 +1,9 @@
 # SmartCompre — Roadmap do Projeto
 
+## 15/12/2026 — Estabilização do OCR
+
+Implementada a revisão de medidas ambíguas em etiquetas de unidade e balança. Testes automatizados cobrem texto e posição. Conferência com câmera pendente.
+
 ## 15/12/2026 — OCR de etiquetas com dados da loja
 
 Implementado no código após o build 18. Ignorar linhas de emissão e identificação da loja, preservar preços iguais da tabela comercial e solicitar conferência quando falta o nome. Validação em campo pendente.
@@ -12,11 +16,11 @@ As fases abaixo são uma sugestão de sequência, não um compromisso. Podem ser
 
 ### Situação atual das propostas
 
-- **Em validação:** separação de nomes em etiquetas repetidas e sugestão de CARVÃO para CARVA0 com medida. Conferir no Xiaomi com duas etiquetas de carvão e preservar códigos alfanuméricos.
+- **Em validação:** separação de nomes em etiquetas repetidas e sugestão de CARVÃO para CARVA0 com medida. Conferir no Android com duas etiquetas de carvão e preservar códigos alfanuméricos.
 
-- **Em validação no Xiaomi:** versão 1.0.6 (15) na tela inicial, relato em um toque sem diálogo e complemento sem imagem no salvamento do mesmo cadastro. O campo relatoOriginalId em camposConferidos identifica o relato inicial. Tratar os campos finais como informação do usuário sujeita a conferência.
+- **Em validação no Android:** versão 1.0.6 (15) na tela inicial, relato em um toque sem diálogo e complemento sem imagem no salvamento do mesmo cadastro. O campo relatoOriginalId em camposConferidos identifica o relato inicial. Tratar os campos finais como informação do usuário sujeita a conferência.
 
-- **Em validação no Xiaomi:** separar o título cortado de sua repetição e recuperar cabeçalhos de atacado com letras trocadas em tabelas com cartão e varejo. Validar o mínimo com nova captura. Preservar a leitura original no diagnóstico.
+- **Em validação no Android:** separar o título cortado de sua repetição e recuperar cabeçalhos de atacado com letras trocadas em tabelas com cartão e varejo. Validar o mínimo com nova captura. Preservar a leitura original no diagnóstico.
 
 - **Ideias registradas:** possibilidades ainda sem planejamento aprovado.
 - **Comparador Inteligente de Produtos por Captura Sequencial:** fluxo local em validação (seção 17.1).
@@ -230,12 +234,12 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 ### 19. Evolução do OCR e inteligência artificial
 
 - **Etapa 04A — implementada localmente.** A captura mantém as posições reconhecidas pelo ML Kit para associar títulos e valores. O cadastro apresenta as condições de varejo, atacado e cartão, e encaminha leituras ambíguas para revisão. A validação local cobre geometrias sintéticas, transcrições de nove etiquetas e o fluxo de escolha no cadastro. A validação com as fotos originais em Android permanece pendente.
-- **Etapa 04B.1 — ajuste a partir do teste em Android.** A captura da etiqueta Batata Palha Amavita mostrou “A UNIDADE” como nome e deixou o mínimo de atacado sem identificar. A correção filtra esses rótulos, evita repetir a descrição e associa a condição fragmentada quando a leitura é suficiente. O cadastro mantém a lógica de categoria do catálogo e a opção inicial. Texto, posições e resultado interpretado ficam disponíveis em logs locais apenas em builds de debug.
+- **Etapa 04B.1 — ajuste de captura.** Separar o cabeçalho cortado da descrição principal, validar condições de atacado e preservar a modalidade de cartão.
 - **Etapa 04B.2 — implementada e validada em testes automatizados locais.** A sugestão de nome usa títulos vizinhos, a condição mínima é associada à região do atacado e um indício espacial pode acionar uma releitura local do recorte. Condições incertas seguem para confirmação no cadastro. Validação com fotos reais em Android pendente.
 - **Etapa 04B.3A — implementada localmente.** Faixa superior de publicidade simulada no modo gratuito, com altura de 50 dp reservada fora da navegação. O modo premium é configurável em código e libera todo o espaço da faixa. A validação da prévia real em Android está pendente.
 - **Etapa 04B.3B — implementada localmente.** Cadastro após a captura com seleção explícita entre venda por unidade e por kg, opções de preço compactas e rodapé fixo para quantidade, subtotal e salvamento.
 - **Etapa 04B.3B.1 — implementada localmente.** Maior destaque para preços e subtotal, condições em linha própria, nome com edição em até duas linhas visíveis e botão Salvar fixo com contraste reforçado.
-- **Etapa 04B.3C — implementada localmente.** Cartão compacto compartilhado entre produtos e detalhes da lista, com nome em largura total, peso por pacote quando aplicável, ações e subtotal no rodapé do cartão. Conferência da densidade no Moto G62 pendente.
+- **Etapa 04B.3C — implementada localmente.** Cartão compacto compartilhado entre produtos e detalhes da lista, com nome em largura total, peso por pacote quando aplicável, ações e subtotal no rodapé do cartão. Conferência da densidade no Android pendente.
 - **Etapa 04C — implementada na cópia de desenvolvimento.** Lê EAN e UPC no recorte já utilizado pelo OCR e mostra um código único no cadastro. Sem código legível, diante de códigos distintos ou de falha no leitor, o OCR segue o fluxo normal. A validação com câmera no Android permanece pendente.
 - **Etapa 04D — implementada na cópia de desenvolvimento.** Valida formato e dígito verificador, sinaliza códigos de circulação restrita e permite vincular a descrição do produto com sua embalagem ao catálogo local mediante confirmação. Divergências são exibidas no cadastro. A validação no Android continua adiada.
 - **Etapa 04E — estudo documental concluído.** O [estudo de consulta por GTIN](ESTUDO_CATALOGO_GTIN.md) cobre a GS1 Brasil, Open Food Facts e a consulta fiscal. O catálogo local permanece como base. Piloto e integração dependem de decisão posterior, com preço, cobertura e termos de uso a confirmar.
@@ -247,10 +251,10 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 - Poderá ser estudada uma arquitetura híbrida com reconhecimento local e inteligência artificial complementar para casos complexos.
 - Nenhum fornecedor de IA, serviço em nuvem ou dependência será definido sem estudo e aprovação.
 - Testes com imagens reais e simulações deverão anteceder alterações nas regras existentes.
-- Os seguintes exemplos reais foram relatados pelo usuário e permanecem casos de estudo sujeitos a validação:
-  - pepino comum em oferta, com preço visual 4,98 e indicação de kg dentro de um círculo;
-  - carvão Caximba em embalagem de 8 kg, com preço de venda 49,99 referente ao pacote inteiro;
-  - etiqueta amarela de biscoito Panco, com preço principal 8,99 e informação complementar em letras pequenas interpretada incorretamente pelo reconhecimento.
+- Validar venda a granel, preço integral de embalagem e preço equivalente em rodapé com casos simulados.
+
+
+
 
 ### 20. Diagnóstico colaborativo e melhoria contínua
 
@@ -267,7 +271,7 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 
 **Canal de sugestões e diagnóstico por tentativa.** O relato local de OCR faz parte da etapa 04B.5A. O canal geral, a transferência a um serviço de triagem e os recursos abaixo além do relato local permanecem planejados.
 
-**Evidência de campo — 15/12/2026:** a pasta privada de diagnóstico contém sete arquivos ZIP recebidos, incluindo dois posteriores à última conferência. Há relatos de uso da versão 1.0.6+15, enquanto o pubspec da branch remota ainda declara 1.0.5+14. A existência dos arquivos confirma recebimento de evidências, não a implementação integral do canal descrito abaixo. Reconciliar código local, versão, consentimento, fila e associação de correções antes de atualizar o status funcional. Agrupar por `relatoOriginalId`; complementos não são novos erros. Não publicar recortes ou dados pessoais no Git.
+**Validação de campo.** Consolidar originais e complementos no ambiente privado. Registrar aqui apenas o comportamento técnico a validar.
 
 - Oferecer um canal para sugestões e problemas, com anexo opcional. Na conferência de qualquer captura, desde a primeira tentativa, disponibilizar **Informar erro de leitura** em um toque, inclusive quando o OCR não encontrar texto ou preço. Destacar o botão após tentativas frustradas. Repetir a captura nunca disparará envio automático.
 - Exibir confirmação discreta do registro, sem formulário obrigatório. Enviar em segundo plano ou colocar em fila quando estiver offline, permitindo que a pessoa continue comprando.

@@ -1,5 +1,9 @@
 # SmartCompre — Manual do Usuário
 
+## Conferir medidas na foto
+
+Se a leitura mostrar uma letra no lugar de um possível zero, como em “4O0G” ou “40Cg”, confira a embalagem. O aplicativo mantém o texto reconhecido e pede revisão. Verifique também o peso, o preço por quilo e o total impressos na etiqueta da balança.
+
 ## Conferir o nome na etiqueta
 
 Se o nome não aparecer na foto, confira o produto e preencha o nome antes de salvar. Linhas separadas com a data de emissão ou o número da loja são ignoradas. Quando atacado e varejo têm o mesmo preço, confira a modalidade e a quantidade mínima.

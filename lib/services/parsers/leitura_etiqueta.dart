@@ -90,7 +90,12 @@ final _rodape = _expressao(
   r'CONSULTE|EXCLUSIV[OA]|LIMITAD[OA]|ESTOQUE|ENQUANTO|SUJEITO|'
   r'DATA|FABRICA[CÇ][AÃ]O|C[OÓ]D(?:IGO)?|EAN|GTIN|LOJA|CNPJ|IMPRESS[AÃ]O|RODAP[EÉ])\b)',
 );
-final _embalagem = _expressao(r'\d+(?:[,.]\d+)?\s*(KG|G|ML|L)\b');
+// Não tratar o sufixo de "4O0G" como uma embalagem de 0 g.
+final _embalagem = _expressao(
+  r'(?<!\d)(?<!\d[OC])\d+(?:[,.]\d+)?\s*(KG|G|ML|L)\b',
+);
+// O OCR pode confundir zero com O ou C. Não deduzir o valor da medida.
+final _medidaIncerta = _expressao(r'\b\d+[OC]\d*\s*(?:KG|G|ML|L)\b');
 final _conteudoLiquido = _expressao(
   r'\bPES[O0]\s+L[IÍ]Q(?:UIDO)?\s*:?\s*\d+(?:[,.]\d+)?\s*(?:G|L|ML)\b',
 );
@@ -440,6 +445,7 @@ class LeituraEtiqueta {
         .where((nome) => vistos.add(nome.toUpperCase()))
         .join(' ');
     // Corrigir apenas a palavra inteira, sem alterar modelos nem medidas.
+    if (_medidaIncerta.hasMatch(nome)) nomeIncerto = true;
     if (_embalagem.hasMatch(nome)) {
       final corrigido = nome.replaceFirst(
         RegExp(r'^CARV[AÃ]0(?=\s)'),

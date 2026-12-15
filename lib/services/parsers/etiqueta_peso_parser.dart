@@ -65,6 +65,7 @@ class EtiquetaPesoParser {
       total: total,
       requerRevisao:
           associacao.ambiguo ||
+          leitura.nomeIncerto ||
           leitura.moeda == null ||
           nome.isEmpty ||
           peso == null ||

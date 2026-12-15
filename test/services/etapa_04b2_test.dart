@@ -8,22 +8,22 @@ import 'package:smartcompre/models/leitura_ocr.dart';
 import 'package:smartcompre/services/etiqueta_parser.dart';
 import 'package:smartcompre/services/ocr_service.dart';
 
-const _nome = 'BATATA PALHA AMAVITA 400g TRAD';
-const _nomeRepetido = 'BATATA PALHA AMMAVITA 400g TRAD';
+const _nome = 'BATATA PALHA MODELOX 400g TRAD';
+const _nomeRepetido = 'BATATA PALHA MODDELOX 400g TRAD';
 
 void main() {
-  test('melancia: emissão e loja não identificam o produto', () {
+  test('fruta: emissão e loja não identificam o produto', () {
     const linhas = [
-      LinhaOcr('RS', limites: Rect.fromLTRB(122, 88, 159, 118)),
-      LinhaOcr('Preco por. lun', limites: Rect.fromLTRB(118, 132, 208, 148)),
-      LinhaOcr('Alacado 16,90', limites: Rect.fromLTRB(117, 144, 206, 159)),
-      LinhaOcr('Varejo 16,90', limites: Rect.fromLTRB(116, 160, 205, 178)),
-      LinhaOcr('16,90', limites: Rect.fromLTRB(217, 42, 379, 121)),
-      LinhaOcr('7897077500013', limites: Rect.fromLTRB(289, 165, 364, 175)),
-      LinhaOcr('LJ 174', limites: Rect.fromLTRB(489, 166, 520, 174)),
+      LinhaOcr('RS', limites: Rect.fromLTRB(244, 176, 318, 236)),
+      LinhaOcr('Preco por. lun', limites: Rect.fromLTRB(236, 264, 416, 296)),
+      LinhaOcr('Alacado 12,80', limites: Rect.fromLTRB(234, 288, 412, 318)),
+      LinhaOcr('Varejo 12,80', limites: Rect.fromLTRB(232, 320, 410, 356)),
+      LinhaOcr('12,80', limites: Rect.fromLTRB(434, 84, 758, 242)),
+      LinhaOcr('0000000000000', limites: Rect.fromLTRB(578, 330, 728, 350)),
+      LinhaOcr('LJ 000', limites: Rect.fromLTRB(978, 332, 1040, 348)),
       LinhaOcr(
-        'A DATA DE EMISSAO 14-DEC',
-        limites: Rect.fromLTRB(557, -2, 574, 163),
+        'A DATA DE EMISSAO 01-JAN',
+        limites: Rect.fromLTRB(1114, -4, 1148, 326),
       ),
     ];
     final texto = linhas.map((linha) => linha.texto).join('\n');
@@ -34,26 +34,24 @@ void main() {
       final resultado = EtiquetaParser.extrairLeitura(leitura);
       expect(resultado.produto, isEmpty);
       expect(resultado.requerRevisao, isTrue);
-      expect(resultado.opcoesPreco.map((opcao) => opcao.valor), [16.90, 16.90]);
+      expect(resultado.opcoesPreco.map((opcao) => opcao.valor), [12.80, 12.80]);
     }
   });
 
   test('preserva o nome impresso próximo da data e da loja', () {
     final resultado = EtiquetaParser.extrairLeitura(
-      LeituraOcr(
-        'MELANCIA BABY\nDATA DE EMISSÃO 14/12/2026\nLJ 174\nR\$ 16,90',
-      ),
+      LeituraOcr('FRUTA FRESCA\nDATA DE EMISSÃO 01/01/2000\nLJ 000\nR\$ 12,80'),
     );
-    expect(resultado.produto, 'MELANCIA BABY');
-    expect(resultado.total, 16.90);
+    expect(resultado.produto, 'FRUTA FRESCA');
+    expect(resultado.total, 12.80);
   });
 
-  test('pimenta preserva o total e pede revisão da leitura corrompida', () {
-    const texto = 'TOTANL\n/\$/2\n6.32';
+  test('legume preserva o total e pede revisão da leitura corrompida', () {
+    const texto = 'TOTANL\n/\$/2\n7.42';
     const linhas = [
-      LinhaOcr('TOTANL', limites: Rect.fromLTRB(397, 22, 417, 30)),
-      LinhaOcr(r'/$/2', limites: Rect.fromLTRB(427, 6, 456, 18)),
-      LinhaOcr('6.32', limites: Rect.fromLTRB(410, 27, 460, 57)),
+      LinhaOcr('TOTANL', limites: Rect.fromLTRB(794, 44, 834, 60)),
+      LinhaOcr(r'/$/2', limites: Rect.fromLTRB(854, 12, 912, 36)),
+      LinhaOcr('7.42', limites: Rect.fromLTRB(820, 54, 920, 114)),
     ];
 
     for (final leitura in [
@@ -64,7 +62,7 @@ void main() {
 
       expect(resultado.produto, isEmpty);
       expect(resultado.moeda, isNull);
-      expect(resultado.total, 6.32);
+      expect(resultado.total, 7.42);
       expect(resultado.peso, isNull);
       expect(resultado.precoKg, isNull);
       expect(resultado.requerRevisao, isTrue);
@@ -72,80 +70,80 @@ void main() {
   });
 
   test('moeda incerta pede revisão mesmo com nome reconhecido', () {
-    final resultado = EtiquetaParser.extrair('PIMENTA\n/\$/2\n6.32');
+    final resultado = EtiquetaParser.extrair('LEGUME\n/\$/2\n7.42');
 
-    expect(resultado.produto, 'PIMENTA');
+    expect(resultado.produto, 'LEGUME');
     expect(resultado.moeda, isNull);
-    expect(resultado.total, 6.32);
+    expect(resultado.total, 7.42);
     expect(resultado.requerRevisao, isTrue);
   });
 
   test('símbolo de dólar junto ao preço mantém a moeda reconhecida', () {
-    final resultado = EtiquetaParser.extrair('PIMENTA\n\$ 6.32');
+    final resultado = EtiquetaParser.extrair('LEGUME\n\$ 7.42');
 
-    expect(resultado.produto, 'PIMENTA');
+    expect(resultado.produto, 'LEGUME');
     expect(resultado.moeda, 'USD');
-    expect(resultado.total, 6.32);
+    expect(resultado.total, 7.42);
     expect(resultado.requerRevisao, isFalse);
   });
 
   test('carvão com rodapé corrompido mantém preço incerto em revisão', () {
     const linhas = [
       LinhaOcr(
-        r'CHRVAD GAXIFBA KG',
-        limites: Rect.fromLTRB(144, 0, 376, 27),
+        r'CHRVAD EXENPLA KG',
+        limites: Rect.fromLTRB(288, 0, 752, 54),
         elementos: [
-          ElementoOcr(r'CHRVAD', Rect.fromLTRB(144, 4, 217, 27)),
-          ElementoOcr(r'GAXIFBA', Rect.fromLTRB(233, 1, 323, 24)),
-          ElementoOcr(r'KG', Rect.fromLTRB(338, 0, 376, 20)),
+          ElementoOcr(r'CHRVAD', Rect.fromLTRB(288, 8, 434, 54)),
+          ElementoOcr(r'EXENPLA', Rect.fromLTRB(466, 2, 646, 48)),
+          ElementoOcr(r'KG', Rect.fromLTRB(676, 0, 752, 40)),
         ],
       ),
       LinhaOcr(
-        r'at26.99',
-        limites: Rect.fromLTRB(151, 22, 522, 92),
-        elementos: [ElementoOcr(r'at26.99', Rect.fromLTRB(151, 22, 522, 92))],
+        r'at28.99',
+        limites: Rect.fromLTRB(302, 44, 1044, 184),
+        elementos: [ElementoOcr(r'at28.99', Rect.fromLTRB(302, 44, 1044, 184))],
       ),
       LinhaOcr(
-        r'24929oe004',
-        limites: Rect.fromLTRB(169, 73, 245, 87),
+        r'12345xx123',
+        limites: Rect.fromLTRB(338, 146, 490, 174),
         elementos: [
-          ElementoOcr(r'24929oe004', Rect.fromLTRB(169, 73, 245, 87)),
+          ElementoOcr(r'12345xx123', Rect.fromLTRB(338, 146, 490, 174)),
         ],
       ),
       LinhaOcr(
-        r'Erecoguiuserte',
-        limites: Rect.fromLTRB(163, 94, 264, 106),
+        r'Precxquivxlent',
+        limites: Rect.fromLTRB(326, 188, 528, 212),
         elementos: [
-          ElementoOcr(r'Erecoguiuserte', Rect.fromLTRB(163, 94, 264, 106)),
+          ElementoOcr(r'Precxquivxlent', Rect.fromLTRB(326, 188, 528, 212)),
         ],
       ),
       LinhaOcr(
-        r'pOr Tka 31/28/2226',
-        limites: Rect.fromLTRB(353, 85, 497, 101),
+        r'pOr Tka 99/99/2001',
+        limites: Rect.fromLTRB(706, 170, 994, 202),
         elementos: [
-          ElementoOcr(r'pOr', Rect.fromLTRB(353, 94, 371, 102)),
-          ElementoOcr(r'Tka', Rect.fromLTRB(376, 94, 393, 102)),
-          ElementoOcr(r'31/28/2226', Rect.fromLTRB(415, 85, 497, 100)),
+          ElementoOcr(r'pOr', Rect.fromLTRB(706, 188, 742, 204)),
+          ElementoOcr(r'Tka', Rect.fromLTRB(752, 188, 786, 204)),
+          ElementoOcr(r'99/99/2001', Rect.fromLTRB(830, 170, 994, 200)),
         ],
       ),
       LinhaOcr(
-        r'CARVA0 CAXIMBA 4KG',
-        limites: Rect.fromLTRB(172, 124, 376, 142),
+        r'CARVA0 EXEMPLO 4KG',
+        limites: Rect.fromLTRB(344, 248, 752, 284),
         elementos: [
-          ElementoOcr(r'CARVA0', Rect.fromLTRB(172, 126, 237, 142)),
-          ElementoOcr(r'CAXIMBA', Rect.fromLTRB(249, 125, 329, 141)),
-          ElementoOcr(r'4KG', Rect.fromLTRB(343, 124, 376, 140)),
+          ElementoOcr(r'CARVA0', Rect.fromLTRB(344, 252, 474, 284)),
+          ElementoOcr(r'EXEMPLO', Rect.fromLTRB(498, 250, 658, 282)),
+          ElementoOcr(r'4KG', Rect.fromLTRB(686, 248, 752, 280)),
         ],
       ),
       LinhaOcr(
-        r'6.999',
-        limites: Rect.fromLTRB(344, 143, 508, 181),
-        elementos: [ElementoOcr(r'6.999', Rect.fromLTRB(344, 143, 508, 181))],
+        r'5.888',
+        limites: Rect.fromLTRB(688, 286, 1016, 362),
+        elementos: [ElementoOcr(r'5.888', Rect.fromLTRB(688, 286, 1016, 362))],
       ),
       LinhaOcr(
-        r'ae822',
-        limites: Rect.fromLTRB(411, 182, 466, 192),
-        elementos: [ElementoOcr(r'ae822', Rect.fromLTRB(411, 182, 466, 192))],
+        r'zz000',
+        limites: Rect.fromLTRB(822, 364, 932, 384),
+        elementos: [ElementoOcr(r'zz000', Rect.fromLTRB(822, 364, 932, 384))],
       ),
     ];
     final origem = LeituraOcr(
@@ -153,65 +151,65 @@ void main() {
       linhas: linhas,
     );
     final resultado = EtiquetaParser.extrairLeitura(origem);
-    expect(resultado.produto, 'CARVÃO CAXIMBA 4KG');
+    expect(resultado.produto, 'CARVÃO EXEMPLO 4KG');
     expect(resultado.total, isNull);
     expect(resultado.requerRevisao, isTrue);
   });
 
-  test('duas etiquetas do carvão no Xiaomi preservam preço e OCR bruto', () {
+  test('duas etiquetas do carvão no Android preservam preço e OCR bruto', () {
     const linhas = [
       LinhaOcr(
-        r'CHRVAD 3AXIMBA KG',
-        limites: Rect.fromLTRB(128, -2, 364, 30),
+        r'CHRVAD 3XEMPLO KG',
+        limites: Rect.fromLTRB(256, -4, 728, 60),
         elementos: [
-          ElementoOcr(r'CHRVAD', Rect.fromLTRB(128, 5, 204, 29)),
-          ElementoOcr(r'3AXIMBA', Rect.fromLTRB(219, 0, 310, 24)),
-          ElementoOcr(r'KG', Rect.fromLTRB(326, -1, 364, 20)),
+          ElementoOcr(r'CHRVAD', Rect.fromLTRB(256, 10, 408, 58)),
+          ElementoOcr(r'3XEMPLO', Rect.fromLTRB(438, 0, 620, 48)),
+          ElementoOcr(r'KG', Rect.fromLTRB(652, -2, 728, 40)),
         ],
       ),
       LinhaOcr(
-        r'lit 26,99',
-        limites: Rect.fromLTRB(148, 15, 513, 92),
+        r'lit 28,99',
+        limites: Rect.fromLTRB(296, 30, 1026, 184),
         elementos: [
-          ElementoOcr(r'lit', Rect.fromLTRB(148, 28, 218, 92)),
-          ElementoOcr(r'26,99', Rect.fromLTRB(273, 15, 513, 86)),
+          ElementoOcr(r'lit', Rect.fromLTRB(296, 56, 436, 184)),
+          ElementoOcr(r'28,99', Rect.fromLTRB(546, 30, 1026, 172)),
         ],
       ),
       LinhaOcr(
         r'R$6',
-        limites: Rect.fromLTRB(279, 93, 309, 100),
-        elementos: [ElementoOcr(r'R$6', Rect.fromLTRB(279, 93, 309, 100))],
+        limites: Rect.fromLTRB(558, 186, 618, 200),
+        elementos: [ElementoOcr(r'R$6', Rect.fromLTRB(558, 186, 618, 200))],
       ),
       LinhaOcr(
-        r'CARVA0 CAXIMBA 4KG',
-        limites: Rect.fromLTRB(159, 119, 365, 142),
+        r'CARVA0 EXEMPLO 4KG',
+        limites: Rect.fromLTRB(318, 238, 730, 284),
         elementos: [
-          ElementoOcr(r'CARVA0', Rect.fromLTRB(159, 124, 224, 142)),
-          ElementoOcr(r'CAXIMBA', Rect.fromLTRB(237, 120, 318, 139)),
-          ElementoOcr(r'4KG', Rect.fromLTRB(332, 118, 365, 135)),
+          ElementoOcr(r'CARVA0', Rect.fromLTRB(318, 248, 448, 284)),
+          ElementoOcr(r'EXEMPLO', Rect.fromLTRB(474, 240, 636, 278)),
+          ElementoOcr(r'4KG', Rect.fromLTRB(664, 236, 730, 270)),
         ],
       ),
       LinhaOcr(
-        r'26',
-        limites: Rect.fromLTRB(273, 141, 356, 177),
-        elementos: [ElementoOcr(r'26', Rect.fromLTRB(273, 141, 356, 177))],
+        r'28',
+        limites: Rect.fromLTRB(546, 282, 712, 354),
+        elementos: [ElementoOcr(r'28', Rect.fromLTRB(546, 282, 712, 354))],
       ),
       LinhaOcr(
-        r'31/28/2026',
-        limites: Rect.fromLTRB(403, 78, 485, 94),
+        r'99/99/2000',
+        limites: Rect.fromLTRB(806, 156, 970, 188),
         elementos: [
-          ElementoOcr(r'31/28/2026', Rect.fromLTRB(403, 78, 485, 94)),
+          ElementoOcr(r'99/99/2000', Rect.fromLTRB(806, 156, 970, 188)),
         ],
       ),
       LinhaOcr(
         r'.99',
-        limites: Rect.fromLTRB(380, 136, 496, 180),
-        elementos: [ElementoOcr(r'.99', Rect.fromLTRB(380, 136, 496, 180))],
+        limites: Rect.fromLTRB(760, 272, 992, 360),
+        elementos: [ElementoOcr(r'.99', Rect.fromLTRB(760, 272, 992, 360))],
       ),
       LinhaOcr(
-        r'ae/2a26',
-        limites: Rect.fromLTRB(401, 172, 468, 184),
-        elementos: [ElementoOcr(r'ae/2a26', Rect.fromLTRB(401, 172, 468, 184))],
+        r'xx/0x00',
+        limites: Rect.fromLTRB(802, 344, 936, 368),
+        elementos: [ElementoOcr(r'xx/0x00', Rect.fromLTRB(802, 344, 936, 368))],
       ),
     ];
     for (final ordem in [linhas, linhas.reversed.toList()]) {
@@ -220,11 +218,11 @@ void main() {
         linhas: ordem,
       );
       final resultado = EtiquetaParser.extrairLeitura(origem);
-      expect(resultado.produto, 'CARVÃO CAXIMBA 4KG');
-      expect(resultado.total, 26.99);
+      expect(resultado.produto, 'CARVÃO EXEMPLO 4KG');
+      expect(resultado.total, 28.99);
       expect(resultado.precoKg, isNull);
       expect(resultado.requerRevisao, isTrue);
-      expect(origem.texto, contains('CARVA0 CAXIMBA 4KG'));
+      expect(origem.texto, contains('CARVA0 EXEMPLO 4KG'));
     }
   });
   for (final nome in [
@@ -235,35 +233,35 @@ void main() {
     'CARVA0-XL 4KG',
   ]) {
     test('preserva identificação $nome', () {
-      expect(EtiquetaParser.extrair('$nome\n26,99').produto, nome);
+      expect(EtiquetaParser.extrair('$nome\n28,99').produto, nome);
     });
   }
   test('mantém duas linhas legítimas do nome', () {
     expect(
-      EtiquetaParser.extrair('CARVÃO VEGETAL\nCAXIMBA 4KG\n26,99').produto,
-      'CARVÃO VEGETAL CAXIMBA 4KG',
+      EtiquetaParser.extrair('CARVÃO VEGETAL\nEXEMPLO 4KG\n28,99').produto,
+      'CARVÃO VEGETAL EXEMPLO 4KG',
     );
   });
 
   test('texto parecido com atacado sozinho não cria oferta', () {
-    final dados = EtiquetaParser.extrair('ATAGADD RS\n13,90');
+    final dados = EtiquetaParser.extrair('ATAGADD RS\n11,80');
     expect(dados.opcoesPreco.where((o) => o.descricao == 'ATACADO'), isEmpty);
   });
 
-  test('recorte superior truncado e atacado deformado no Xiaomi', () async {
+  test('recorte superior truncado e atacado deformado no Android', () async {
     const dados = [
-      ('BAIAIA ALHA AMAVIIA 4UU0 IKAD', Rect.fromLTRB(191, -3, 449, 21)),
-      ('BATATA PALHA AMAVITA 40Cg TRAD', Rect.fromLTRB(198, 17, 386, 35)),
-      ('ATAGADD RS', Rect.fromLTRB(214, 38, 280, 49)),
-      ('13.90', Rect.fromLTRB(222, 52, 285, 77)),
-      ('03', Rect.fromLTRB(246, 97, 264, 112)),
-      ('4170', Rect.fromLTRB(248, 145, 270, 153)),
-      ('PASSAI CRED RS', Rect.fromLTRB(305, 40, 392, 52)),
-      ('13,90', Rect.fromLTRB(325, 56, 386, 80)),
-      ('A UNIDADE', Rect.fromLTRB(321, 99, 385, 110)),
-      ('VAREJO AS', Rect.fromLTRB(422, 43, 479, 53)),
-      ('15,45', Rect.fromLTRB(424, 58, 486, 80)),
-      ('AUNIDADE', Rect.fromLTRB(417, 99, 480, 112)),
+      ('BAIAIA ALHA MODELLX 4UU0 IKAD', Rect.fromLTRB(382, -6, 898, 42)),
+      ('BATATA PALHA MODELOX 40Cg TRAD', Rect.fromLTRB(396, 34, 772, 70)),
+      ('ATAGADD RS', Rect.fromLTRB(428, 76, 560, 98)),
+      ('11.80', Rect.fromLTRB(444, 104, 570, 154)),
+      ('03', Rect.fromLTRB(492, 194, 528, 224)),
+      ('0000', Rect.fromLTRB(496, 290, 540, 306)),
+      ('PASSAI CRED RS', Rect.fromLTRB(610, 80, 784, 104)),
+      ('11,80', Rect.fromLTRB(650, 112, 772, 160)),
+      ('A UNIDADE', Rect.fromLTRB(642, 198, 770, 220)),
+      ('VAREJO AS', Rect.fromLTRB(844, 86, 958, 106)),
+      ('14,65', Rect.fromLTRB(848, 116, 972, 160)),
+      ('AUNIDADE', Rect.fromLTRB(834, 198, 960, 224)),
     ];
     final origem = LeituraOcr(
       dados.map((d) => d.$1).join('\n'),
@@ -297,11 +295,11 @@ void main() {
 
   for (final variante in [
     'BATATA PALHA AMARITA 400g TRAD',
-    'BATATA PALHA AMAVITA 400g SALSA',
-    'BATATA PALHA AMAVITA 400g TRADD',
-    'BATATA PALHA AMAVITA 400g TRAD 2',
-    'BATATA PALHA AMAVITA 200g TRAD',
-    'BATATA PALHA AMAVITA 400ml TRAD',
+    'BATATA PALHA MODELOX 400g SALSA',
+    'BATATA PALHA MODELOX 400g TRADD',
+    'BATATA PALHA MODELOX 400g TRAD 2',
+    'BATATA PALHA MODELOX 200g TRAD',
+    'BATATA PALHA MODELOX 400ml TRAD',
   ]) {
     test('mantém títulos distintos para revisão: $variante', () {
       final dados = EtiquetaParser.extrairLeitura(
@@ -314,7 +312,7 @@ void main() {
 
   test('sem vizinhança espacial não corrige a grafia', () {
     final dados = EtiquetaParser.extrair(
-      '$_nomeRepetido\n$_nome\nATACADO 13,90\nA PARTIR DE 03 UNIDADES',
+      '$_nomeRepetido\n$_nome\nATACADO 11,80\nA PARTIR DE 03 UNIDADES',
     );
     expect(dados.produto, _nomeRepetido);
     expect(dados.requerRevisao, isTrue);
@@ -361,11 +359,11 @@ void main() {
           [
             _linha(_nome, 10, 3, 280),
             _linha('ATACADO', 32, y, 71),
-            _linha('13,90', 112, y, 61),
+            _linha('11,80', 112, y, 61),
             _linha('PASSAI CRED', 32, 138, 71),
-            _linha('13,90', 112, 138, 61),
+            _linha('11,80', 112, 138, 61),
             _linha('VAREJO', 32, inverter ? 75 : 201, 71),
-            _linha('15,45', 112, inverter ? 75 : 201, 61),
+            _linha('14,65', 112, inverter ? 75 : 201, 61),
             _linha('A PARTIR DE', 229, y, 75),
             _linha('03', 203, y, 20),
             _linha('UNIDADES', 125, y + 18, 70),
@@ -519,9 +517,9 @@ LeituraOcr _tabela(
   return _leitura([
     _linha(primeiroNome, 22, 3, 280),
     _linha(_nome, 23, 23, 277),
-    _linha('ATACADO R\$ 13,90', atacado, 70, 102),
-    _linha('PASSAI CRED R\$ 13,90', 143, 70, 112),
-    _linha('VAREJO R\$ 15,45', varejo, 70, 102),
+    _linha('ATACADO R\$ 11,80', atacado, 70, 102),
+    _linha('PASSAI CRED R\$ 11,80', 143, 70, 112),
+    _linha('VAREJO R\$ 14,65', varejo, 70, 102),
     if (minimoCompleto) _linha('A PARTIR DE 03 UNIDADES', atacado, 110, 101),
     ...extras,
   ]);
@@ -533,7 +531,7 @@ void _conferirTabela(EtiquetaProduto etiqueta, int? minimo) {
     'PASSAI CRED',
     'VAREJO',
   ]);
-  expect(etiqueta.opcoesPreco.map((o) => o.valor), [13.90, 13.90, 15.45]);
+  expect(etiqueta.opcoesPreco.map((o) => o.valor), [11.80, 11.80, 14.65]);
   expect(etiqueta.opcoesPreco[1].exigeCartao, isTrue);
   final atacado = etiqueta.opcoesPreco.first;
   expect(atacado.quantidadeMinima, minimo);

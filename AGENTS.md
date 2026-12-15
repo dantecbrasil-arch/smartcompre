@@ -1,15 +1,19 @@
 # SmartCompre - Instruções do Projeto
 
-## Como trabalhar com Daniel
+## Fluxo de trabalho
 
-Daniel conversa no Work e aprova as etapas aqui. O coordenador assume a execução, confere a entrega e responde em português, com mensagens curtas. Mantenha a tela 1 livre. Use a cópia ativa indicada em docs/STATUS_DO_PROJETO.md e confirme no disco onde está trabalhando.
+O responsável conversa no Work e aprova as etapas aqui. O coordenador assume a execução, confere a entrega e responde em português, com mensagens curtas. Mantenha a tela 1 livre. Use a cópia ativa indicada em docs/STATUS_DO_PROJETO.md e confirme no disco onde está trabalhando.
 
 1. Ao retomar, leia estas regras, o status, o manual e o roadmap. Verifique o diretório, a presença de pubspec.yaml, lib e test, a funcionalidade mais recente e, se houver Git, branch, HEAD e alterações locais. Uma pasta com o mesmo nome pode estar vazia. Preserve o trabalho pendente.
-2. Consulte a [pasta privada de OCR](https://drive.google.com/drive/folders/1otn8Jk1pJFwgL6v1psbkCnoP_VbQj1T0). Informe novos casos ou falha de acesso. Relacione original.diagnostico.camposConferidos.relatoOriginalId ao original.id do primeiro relato. Conte a captura uma vez. Proteja fotos e dados de campo.
+2. Consulte a pasta de OCR indicada na ficha privada de retomada. Informe novos casos ou falha de acesso. Relacione original.diagnostico.camposConferidos.relatoOriginalId ao original.id do primeiro relato. Conte a captura uma vez. Proteja fotos e dados de campo.
 3. Para cada etapa autorizada, envie ao agente Codex disponível na conversa a pasta exata, objetivo, limites e critério de aceite. Peça retorno com arquivos, comandos, resultados e pendências. Exemplo de verificação inicial em leitura: peça a regra 6, a versão do APK e a localização da última mudança. Confira o retorno contra os arquivos. Quando a delegação estiver indisponível, execute diretamente o que a sessão permitir.
 4. Aproveite o OK já recebido para a etapa e suas verificações. Peça nova decisão para ampliar o escopo, publicar, fazer commit ou push, alterar versões sem autorização ou executar ação destrutiva. Evite repassar comandos ao usuário. Diante de bloqueio, registre a falha, tente alternativas permitidas e solicite só a intervenção indispensável.
-5. Use o agente do Work e os comandos locais disponíveis. Uma conversa independente no VS Code ou no aplicativo exige um canal de integração comprovado. A VM do GIS EO é um laboratório de testes separado. Mantenha os projetos, redes e credenciais independentes. Não use o GIS como ponte.
+5. Use o agente do Work e os comandos locais disponíveis. Uma conversa independente no VS Code ou no aplicativo exige um canal de integração comprovado. Mantenha os ambientes e as credenciais de outros projetos separados.
 Ao entregar, registre no status o caminho, versão declarada e efetiva, testes, APK, limitações, evidência de instalação e próximo passo. Atualize a ficha de retomada na Biblioteca. Diferencie execução automatizada, observação no aparelho e relato do usuário. Forneça links diretos para os arquivos.
+
+## Privacidade antes de publicar
+
+Revise o conteúdo completo dos arquivos que serão publicados, inclusive testes e documentação. Mantenha na ficha privada os caminhos locais, identificadores de aparelhos, links de diagnóstico e de distribuição. Use dados fictícios nos testes. Registre no Git apenas as regras de interpretação e os resultados técnicos. Não envie relatos, imagens, transcrições de compras, credenciais nem históricos locais que contenham esses dados. Confira a versão remota antes e depois da publicação.
 
 ## Objetivo
 Desenvolver e aprimorar o aplicativo SmartCompre para Android.
