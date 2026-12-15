@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smartcompre/models/etiqueta_produto.dart';
 import 'package:smartcompre/models/item_compra.dart';
+import 'package:smartcompre/models/opcao_preco.dart';
 import 'package:smartcompre/screens/cadastro_item_screen.dart';
 import 'package:smartcompre/services/etiqueta_parser.dart';
 
@@ -74,6 +76,62 @@ void main() {
     expect((await resultado.future)!.total, 14.45);
   });
 
+  for (final sugestao in [null, 3]) {
+    testWidgets('exige confirmação para atacado com sugestão $sugestao', (
+      tester,
+    ) async {
+      final resultado = await _abrirEtiqueta(
+        tester,
+        EtiquetaProduto(
+          produto: 'Batata 400g',
+          requerRevisao: true,
+          opcoesPreco: [
+            OpcaoPreco(
+              descricao: 'ATACADO',
+              valor: 13.90,
+              minimoSugerido: sugestao,
+            ),
+            const OpcaoPreco(descricao: 'VAREJO', valor: 15.45),
+          ],
+        ),
+      );
+      await _tocar(tester, find.byIcon(Icons.add));
+      await _tocar(tester, find.byIcon(Icons.add));
+      expect(_opcao(tester, 'ATACADO').enabled, isFalse);
+      await _tocar(tester, find.text('Conferir mínimo de atacado'));
+      final campo = find.widgetWithText(TextFormField, 'Mínimo na etiqueta');
+      expect(
+        tester.widget<TextFormField>(campo).initialValue,
+        sugestao?.toString() ?? '',
+      );
+      await _tocar(tester, find.text('Cancelar'));
+      expect(_opcao(tester, 'ATACADO').enabled, isFalse);
+
+      await _tocar(tester, find.text('Conferir mínimo de atacado'));
+      if (sugestao == null) {
+        await _tocar(tester, find.text('Confirmar mínimo'));
+        expect(
+          find.text('Informe uma quantidade inteira positiva.'),
+          findsOneWidget,
+        );
+        await tester.enterText(campo, '3');
+      }
+      await _tocar(tester, find.text('Confirmar mínimo'));
+      expect(_opcao(tester, 'ATACADO').enabled, isTrue);
+      expect(_total(tester), isEmpty);
+      await _tocar(tester, find.text('ATACADO'));
+      expect(find.text('Subtotal: R\$ 41,70'), findsOneWidget);
+      await _tocar(tester, find.byIcon(Icons.remove));
+      expect(_opcao(tester, 'ATACADO').enabled, isFalse);
+      expect(_total(tester), isEmpty);
+      await _tocar(tester, find.text('Salvar'));
+      expect(resultado.isCompleted, isFalse);
+      await _tocar(tester, find.text('VAREJO'));
+      await _tocar(tester, find.text('Salvar'));
+      expect((await resultado.future)!.total, 30.90);
+    });
+  }
+
   testWidgets('preço ambíguo exige revisão e pode ser preenchido manualmente', (
     tester,
   ) async {
@@ -108,7 +166,13 @@ void main() {
   });
 }
 
-Future<Completer<ItemCompra?>> _abrir(WidgetTester tester, String texto) async {
+Future<Completer<ItemCompra?>> _abrir(WidgetTester tester, String texto) =>
+    _abrirEtiqueta(tester, EtiquetaParser.extrair(texto));
+
+Future<Completer<ItemCompra?>> _abrirEtiqueta(
+  WidgetTester tester,
+  EtiquetaProduto etiqueta,
+) async {
   tester.view.physicalSize = const Size(800, 1080);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -124,7 +188,7 @@ Future<Completer<ItemCompra?>> _abrir(WidgetTester tester, String texto) async {
         .push<ItemCompra>(
           MaterialPageRoute(
             builder: (_) => CadastroItemScreen.daEtiqueta(
-              etiqueta: EtiquetaParser.extrair(texto),
+              etiqueta: etiqueta,
               tipoEstabelecimento: 'Mercado',
             ),
           ),

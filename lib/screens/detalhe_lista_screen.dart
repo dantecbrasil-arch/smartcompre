@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../data/listas_repository.dart';
 import 'camera_screen.dart';
+import 'comparar_produtos_screen.dart';
 import '../models/item_compra.dart';
 import '../core/constants/categorias_por_tipo.dart';
 import '../core/utils/calculo_subtotal.dart';
+import '../widgets/cartao_produto_lista.dart';
 import '../core/utils/categoria_normalizer.dart';
 import '../core/utils/nome_produto_manual_normalizer.dart';
 import '../core/utils/ordenacao_alfabetica.dart';
@@ -60,6 +62,27 @@ class _DetalheListaScreenState extends State<DetalheListaScreen> {
     produtos = List<Map<String, dynamic>>.from(widget.lista['produtos'] ?? []);
   }
 
+  Future<void> _abrirCaptura(Widget tela) async {
+    final item = await Navigator.of(
+      context,
+    ).push<ItemCompra>(MaterialPageRoute(builder: (_) => tela));
+    if (!mounted || item == null) return;
+
+    setState(() {
+      produtos.insert(0, {
+        'nome': item.produto,
+        'peso': item.peso,
+        'categoria': item.categoria,
+        'quantidade': item.quantidade,
+        'preco': item.precoKg ?? item.total ?? 0.0,
+        'subtotal': item.total ?? 0.0,
+      });
+      widget.lista['produtos'] = produtos;
+      widget.lista['total'] = totalAtual;
+    });
+    await ListasRepository.salvarListas();
+  }
+
   @override
   Widget build(BuildContext context) {
     final formatoMoeda = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$ ');
@@ -73,47 +96,36 @@ class _DetalheListaScreenState extends State<DetalheListaScreen> {
         : null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.lista['nomeLista'])),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      appBar: AppBar(
+        title: Text(widget.lista['nomeLista']),
+        actions: [
+          TextButton.icon(
+            onPressed: () => _abrirCaptura(
+              CompararProdutosScreen(tipoEstabelecimento: _tipoEstabelecimento),
+            ),
+            icon: const Icon(Icons.compare_arrows),
+            label: const Text('Comparar'),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        minimum: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              widget.lista['nomeLista'],
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 8),
-
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Wrap(
+              spacing: 10,
+              runSpacing: 2,
               children: [
+                Text('📍 ${widget.lista['nomeLocal'] ?? 'Local não informado'}'),
+                Text('🏠 ${widget.lista['endereco'] ?? '-'}'),
+                Text('🏷 ${widget.lista['tipo'] ?? '-'}'),
                 Text(
-                  '📍 ${widget.lista['nomeLocal'] ?? 'Local não informado'}',
-                  style: const TextStyle(fontSize: 16),
-                ),
-                Text(
-                  '🏠 ${widget.lista['endereco'] ?? '-'}',
-                  style: const TextStyle(fontSize: 16),
-                ),
-                Text(
-                  '🏷 ${widget.lista['tipo'] ?? '-'}',
-                  style: const TextStyle(fontSize: 16),
+                  '📅 ${dataCriacao == null ? 'Data não informada' : formatoData.format(dataCriacao)}',
                 ),
               ],
             ),
-
-            const SizedBox(height: 6),
-
-            Text(
-              '📅 ${dataCriacao == null ? 'Data não informada' : formatoData.format(dataCriacao)}',
-              style: const TextStyle(fontSize: 16),
-            ),
-
-            const SizedBox(height: 20),
-
-            const SizedBox(height: 20),
+            const SizedBox(height: 4),
 
             Expanded(
               child: ListView.builder(
@@ -121,326 +133,294 @@ class _DetalheListaScreenState extends State<DetalheListaScreen> {
                 itemBuilder: (context, index) {
                   final produto = produtos[index];
 
-                  return Card(
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        child: Text('${produtos.length - index}'),
-                      ),
-                      title: Text(
-                        produto['nome'],
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Categoria: ${produto['categoria']}\n'
-                        'Peso: ${produto['peso'] ?? '-'} kg\n'
-                        '${produto['quantidade']} x '
-                        '${formatoMoeda.format(produto['preco'])}',
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(formatoMoeda.format(produto['subtotal'])),
+                  return CartaoProdutoLista.daLista(
+                    produto: produto,
+                    numero: produtos.length - index,
+                    editar: () async {
+                      final nomeController = TextEditingController(
+                        text: produto['nome'],
+                      );
 
-                          IconButton(
-                            icon: const Icon(Icons.edit, color: Colors.blue),
-                            onPressed: () async {
-                              final nomeController = TextEditingController(
-                                text: produto['nome'],
-                              );
+                      final pesoController = TextEditingController(
+                        text: (produto['peso'] ?? '').toString(),
+                      );
 
-                              final pesoController = TextEditingController(
-                                text: (produto['peso'] ?? '').toString(),
-                              );
+                      final categoriaController = TextEditingController(
+                        text: produto['categoria'],
+                      );
 
-                              final categoriaController = TextEditingController(
-                                text: produto['categoria'],
-                              );
+                      final quantidadeController =
+                          TextEditingController(
+                            text: produto['quantidade'].toString(),
+                          );
 
-                              final quantidadeController =
-                                  TextEditingController(
-                                    text: produto['quantidade'].toString(),
-                                  );
+                      final precoController = TextEditingController(
+                        text: produto['preco'].toString(),
+                      );
 
-                              final precoController = TextEditingController(
-                                text: produto['preco'].toString(),
-                              );
+                      final resultadoCategorias =
+                          await _carregarCategoriasDoTipo(
+                            categoriaSelecionada:
+                                categoriaController.text,
+                          );
 
-                              final resultadoCategorias =
-                                  await _carregarCategoriasDoTipo(
-                                    categoriaSelecionada:
-                                        categoriaController.text,
-                                  );
+                      if (!context.mounted) return;
 
-                              if (!context.mounted) return;
+                      categoriaController.text =
+                          resultadoCategorias.categoriaSelecionada!;
 
-                              categoriaController.text =
-                                  resultadoCategorias.categoriaSelecionada!;
+                      await showDialog(
+                        context: context,
+                        builder: (context) {
+                          return StatefulBuilder(
+                            builder: (context, setDialogState) {
+                              final categoriasDropdown =
+                                  resultadoCategorias.categorias;
 
-                              await showDialog(
-                                context: context,
-                                builder: (context) {
-                                  return StatefulBuilder(
-                                    builder: (context, setDialogState) {
-                                      final categoriasDropdown =
-                                          resultadoCategorias.categorias;
+                              return AlertDialog(
+                                title: const Text('Editar Produto'),
+                                content: SingleChildScrollView(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      TextField(
+                                        controller: nomeController,
+                                        decoration:
+                                            const InputDecoration(
+                                              labelText: 'Nome',
+                                            ),
+                                      ),
 
-                                      return AlertDialog(
-                                        title: const Text('Editar Produto'),
-                                        content: SingleChildScrollView(
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              TextField(
-                                                controller: nomeController,
-                                                decoration:
-                                                    const InputDecoration(
-                                                      labelText: 'Nome',
-                                                    ),
-                                              ),
-
-                                              const SizedBox(height: 10),
-                                              InputDecorator(
-                                                decoration:
-                                                    const InputDecoration(
-                                                      labelText: 'Categoria',
-                                                    ),
-                                                child: DropdownButtonHideUnderline(
-                                                  child: DropdownButton<String>(
-                                                    value: categoriaController
-                                                        .text,
-                                                    isExpanded: true,
-                                                    items: categoriasDropdown
-                                                        .map(
-                                                          (categoria) =>
-                                                              DropdownMenuItem(
-                                                                value:
-                                                                    categoria,
-                                                                child: Text(
-                                                                  categoria,
-                                                                ),
-                                                              ),
-                                                        )
-                                                        .toList(),
-                                                    onChanged: (valor) {
-                                                      categoriaController.text =
-                                                          valor ?? 'Outros';
-                                                      setDialogState(() {});
-                                                    },
-                                                  ),
-                                                ),
-                                              ),
-
-                                              const SizedBox(height: 10),
-
-                                              TextField(
-                                                controller: pesoController,
-                                                keyboardType:
-                                                    const TextInputType.numberWithOptions(
-                                                      decimal: true,
-                                                    ),
-                                                decoration:
-                                                    const InputDecoration(
-                                                      labelText:
-                                                          'Peso por embalagem (kg)',
-                                                      helperText:
-                                                          'Somente para venda por kg',
-                                                    ),
-                                              ),
-                                              TextField(
-                                                controller:
-                                                    quantidadeController,
-                                                keyboardType:
-                                                    TextInputType.number,
-                                                decoration:
-                                                    const InputDecoration(
-                                                      labelText: 'Quantidade',
-                                                    ),
-                                              ),
-
-                                              const SizedBox(height: 10),
-
-                                              TextField(
-                                                controller: precoController,
-                                                keyboardType:
-                                                    const TextInputType.numberWithOptions(
-                                                      decimal: true,
-                                                    ),
-                                                decoration:
-                                                    const InputDecoration(
-                                                      labelText: 'Preço',
-                                                    ),
-                                              ),
-                                            ],
+                                      const SizedBox(height: 4),
+                                      InputDecorator(
+                                        decoration:
+                                            const InputDecoration(
+                                              labelText: 'Categoria',
+                                            ),
+                                        child: DropdownButtonHideUnderline(
+                                          child: DropdownButton<String>(
+                                            value: categoriaController
+                                                .text,
+                                            isExpanded: true,
+                                            items: categoriasDropdown
+                                                .map(
+                                                  (categoria) =>
+                                                      DropdownMenuItem(
+                                                        value:
+                                                            categoria,
+                                                        child: Text(
+                                                          categoria,
+                                                        ),
+                                                      ),
+                                                )
+                                                .toList(),
+                                            onChanged: (valor) {
+                                              categoriaController.text =
+                                                  valor ?? 'Outros';
+                                              setDialogState(() {});
+                                            },
                                           ),
                                         ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.pop(context);
-                                            },
-                                            child: const Text('Cancelar'),
-                                          ),
-                                          TextButton(
-                                            onPressed: () async {
-                                              final quantidade =
-                                                  int.tryParse(
-                                                    quantidadeController.text,
-                                                  ) ??
-                                                  0;
-
-                                              final preco =
-                                                  double.tryParse(
-                                                    precoController.text
-                                                        .replaceAll(',', '.'),
-                                                  ) ??
-                                                  0;
-
-                                              final peso =
-                                                  double.tryParse(
-                                                    pesoController.text
-                                                        .replaceAll(',', '.'),
-                                                  ) ??
-                                                  0;
-                                              final nome =
-                                                  normalizarNomeProdutoManual(
-                                                    nomeController.text,
-                                                  );
-
-                                              final alterouValores =
-                                                  peso != (produto['peso'] ?? 0) ||
-                                                  quantidade != produto['quantidade'] ||
-                                                  preco != produto['preco'];
-
-                                              setState(() {
-                                                produto['nome'] = nome;
-
-                                                produto['categoria'] =
-                                                    categoriaController.text;
-
-                                                if (alterouValores) {
-                                                  produto['peso'] = peso;
-                                                  produto['quantidade'] =
-                                                      quantidade;
-                                                  produto['preco'] = preco;
-                                                  produto['subtotal'] =
-                                                      calcularSubtotal(
-                                                        peso: peso,
-                                                        preco: preco,
-                                                        quantidade: quantidade,
-                                                      );
-                                                }
-
-                                                widget.lista['produtos'] =
-                                                    produtos;
-
-                                                widget.lista['total'] = produtos
-                                                    .fold(
-                                                      0.0,
-                                                      (total, produto) =>
-                                                          total +
-                                                          (produto['subtotal']
-                                                                  as num)
-                                                              .toDouble(),
-                                                    );
-                                              });
-
-                                              await ListasRepository.salvarListas();
-
-                                              if (!context.mounted) return;
-
-                                              Navigator.pop(context);
-
-                                              ScaffoldMessenger.of(
-                                                context,
-                                              ).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text(
-                                                    'Produto atualizado!',
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                            child: const Text('Salvar'),
-                                          ),
-                                        ],
-                                      );
-                                    },
-                                  );
-                                },
-                              );
-                            },
-                          ),
-
-                          IconButton(
-                            icon: const Icon(Icons.delete, color: Colors.red),
-                            onPressed: () async {
-                              final messenger = ScaffoldMessenger.of(context);
-
-                              final confirmar = await showDialog<bool>(
-                                context: context,
-                                builder: (context) {
-                                  return AlertDialog(
-                                    title: const Text('Excluir produto'),
-                                    content: const Text(
-                                      'Deseja realmente excluir este produto?',
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(context, false);
-                                        },
-                                        child: const Text('Cancelar'),
                                       ),
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(context, true);
-                                        },
-                                        child: const Text('Excluir'),
+
+                                      const SizedBox(height: 4),
+
+                                      TextField(
+                                        controller: pesoController,
+                                        keyboardType:
+                                            const TextInputType.numberWithOptions(
+                                              decimal: true,
+                                            ),
+                                        decoration:
+                                            const InputDecoration(
+                                              labelText:
+                                                  'Peso por embalagem (kg)',
+                                              helperText:
+                                                  'Somente para venda por kg',
+                                            ),
+                                      ),
+                                      TextField(
+                                        controller:
+                                            quantidadeController,
+                                        keyboardType:
+                                            TextInputType.number,
+                                        decoration:
+                                            const InputDecoration(
+                                              labelText: 'Quantidade',
+                                            ),
+                                      ),
+
+                                      const SizedBox(height: 4),
+
+                                      TextField(
+                                        controller: precoController,
+                                        keyboardType:
+                                            const TextInputType.numberWithOptions(
+                                              decimal: true,
+                                            ),
+                                        decoration:
+                                            const InputDecoration(
+                                              labelText: 'Preço',
+                                            ),
                                       ),
                                     ],
-                                  );
-                                },
-                              );
-
-                              if (!mounted) return;
-
-                              if (confirmar == true) {
-                                setState(() {
-                                  produtos.removeAt(index);
-
-                                  widget.lista['produtos'] = produtos;
-
-                                  widget.lista['total'] = totalAtual;
-                                });
-
-                                await ListasRepository.salvarListas();
-
-                                if (!mounted) return;
-
-                                messenger.showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Produto removido com sucesso!',
-                                    ),
                                   ),
-                                );
-                              }
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                    },
+                                    child: const Text('Cancelar'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () async {
+                                      final quantidade =
+                                          int.tryParse(
+                                            quantidadeController.text,
+                                          ) ??
+                                          0;
+
+                                      final preco =
+                                          double.tryParse(
+                                            precoController.text
+                                                .replaceAll(',', '.'),
+                                          ) ??
+                                          0;
+
+                                      final peso =
+                                          double.tryParse(
+                                            pesoController.text
+                                                .replaceAll(',', '.'),
+                                          ) ??
+                                          0;
+                                      final nome =
+                                          normalizarNomeProdutoManual(
+                                            nomeController.text,
+                                          );
+
+                                      final alterouValores =
+                                          peso != (produto['peso'] ?? 0) ||
+                                          quantidade != produto['quantidade'] ||
+                                          preco != produto['preco'];
+
+                                      setState(() {
+                                        produto['nome'] = nome;
+
+                                        produto['categoria'] =
+                                            categoriaController.text;
+
+                                        if (alterouValores) {
+                                          produto['peso'] = peso;
+                                          produto['quantidade'] =
+                                              quantidade;
+                                          produto['preco'] = preco;
+                                          produto['subtotal'] =
+                                              calcularSubtotal(
+                                                peso: peso,
+                                                preco: preco,
+                                                quantidade: quantidade,
+                                              );
+                                        }
+
+                                        widget.lista['produtos'] =
+                                            produtos;
+
+                                        widget.lista['total'] = produtos
+                                            .fold(
+                                              0.0,
+                                              (total, produto) =>
+                                                  total +
+                                                  (produto['subtotal']
+                                                          as num)
+                                                      .toDouble(),
+                                            );
+                                      });
+
+                                      await ListasRepository.salvarListas();
+
+                                      if (!context.mounted) return;
+
+                                      Navigator.pop(context);
+
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Produto atualizado!',
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: const Text('Salvar'),
+                                  ),
+                                ],
+                              );
                             },
+                          );
+                        },
+                      );
+                    },
+                    excluir: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+
+                      final confirmar = await showDialog<bool>(
+                        context: context,
+                        builder: (context) {
+                          return AlertDialog(
+                            title: const Text('Excluir produto'),
+                            content: const Text(
+                              'Deseja realmente excluir este produto?',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.pop(context, false);
+                                },
+                                child: const Text('Cancelar'),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.pop(context, true);
+                                },
+                                child: const Text('Excluir'),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+
+                      if (!mounted) return;
+
+                      if (confirmar == true) {
+                        setState(() {
+                          produtos.removeAt(index);
+
+                          widget.lista['produtos'] = produtos;
+
+                          widget.lista['total'] = totalAtual;
+                        });
+
+                        await ListasRepository.salvarListas();
+
+                        if (!mounted) return;
+
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Produto removido com sucesso!',
+                            ),
                           ),
-                        ],
-                      ),
-                    ),
+                        );
+                      }
+                    },
                   );
                 },
               ),
             ),
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 4),
 
             const Center(
               child: Text(
@@ -455,40 +435,9 @@ class _DetalheListaScreenState extends State<DetalheListaScreen> {
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () async {
-                      final item = await Navigator.push<ItemCompra>(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => CameraScreen(
-                            tipoEstabelecimento:
-                                widget.lista['tipo'] ?? 'Outros',
-                          ),
-                        ),
-                      );
-
-                      if (!context.mounted) return;
-
-                      if (item == null) {
-                        return;
-                      }
-
-                      setState(() {
-                        produtos.insert(0, {
-                          'nome': item.produto,
-                          'peso': item.peso,
-                          'categoria': item.categoria,
-                          'quantidade': item.quantidade,
-                          'preco': item.precoKg ?? item.total ?? 0.0,
-                          'subtotal': item.total ?? 0.0,
-                        });
-
-                        widget.lista['produtos'] = produtos;
-
-                        widget.lista['total'] = totalAtual;
-                      });
-
-                      await ListasRepository.salvarListas();
-                    },
+                    onPressed: () => _abrirCaptura(
+                      CameraScreen(tipoEstabelecimento: _tipoEstabelecimento),
+                    ),
                     icon: const Icon(Icons.camera_alt),
                     label: const Text(
                       'Capturar',
@@ -704,7 +653,7 @@ class _DetalheListaScreenState extends State<DetalheListaScreen> {
 
             Text(
               'Total: ${formatoMoeda.format(totalAtual)}',
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ],
         ),

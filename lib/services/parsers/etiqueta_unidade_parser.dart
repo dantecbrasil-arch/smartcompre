@@ -2,14 +2,19 @@ import '../../models/etiqueta_produto.dart';
 import '../../models/leitura_ocr.dart';
 import '../../models/opcao_preco.dart';
 import 'associacao_precos.dart';
+import 'condicao_atacado.dart';
 import 'leitura_etiqueta.dart';
 
 class EtiquetaUnidadeParser {
   static EtiquetaProduto extrair(String texto) =>
       extrairLeitura(AssociacaoPrecos(LeituraEtiqueta(LeituraOcr(texto))));
 
-  static EtiquetaProduto extrairLeitura(AssociacaoPrecos associacao) {
+  static EtiquetaProduto extrairLeitura(
+    AssociacaoPrecos associacao, {
+    ({int? minimo, int? sugestao})? minimoRevisto,
+  }) {
     final leitura = associacao.leitura;
+    final condicao = minimoRevisto ?? _minimoOriginal(associacao);
     final comerciais = associacao.titulos.where(
       (t) => associacao.campo(t).comercial,
     );
@@ -28,15 +33,14 @@ class EtiquetaUnidadeParser {
         continue;
       }
       final atacado = campo == CampoEtiqueta.atacado;
-      final minimo = atacado && leitura.minimos.length == 1
-          ? leitura.minimos.single
-          : null;
+      final minimo = atacado ? condicao.minimo : null;
       if (atacado && minimo == null) revisar = true;
       opcoes.add(
         OpcaoPreco(
           descricao: descricao,
           valor: valores.single!,
           quantidadeMinima: minimo,
+          minimoSugerido: atacado && minimo == null ? condicao.sugestao : null,
           exigeCartao: campo == CampoEtiqueta.cartao,
         ),
       );
@@ -67,7 +71,18 @@ class EtiquetaUnidadeParser {
       total: total,
       opcoesPreco: opcoes,
       requerRevisao:
-          revisar || nome.isEmpty || (total == null && opcoes.isEmpty),
+          revisar ||
+          leitura.nomeIncerto ||
+          leitura.moeda == null ||
+          nome.isEmpty ||
+          (total == null && opcoes.isEmpty),
     );
+  }
+
+  static ({int? minimo, int? sugestao}) _minimoOriginal(
+    AssociacaoPrecos associacao,
+  ) {
+    final condicao = CondicaoAtacado.daAssociacao(associacao);
+    return (minimo: condicao.minimo, sugestao: condicao.sugestao);
   }
 }

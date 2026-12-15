@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../data/listas_repository.dart';
 import 'package:smartcompre/screens/camera_screen.dart';
+import 'comparar_produtos_screen.dart';
 import 'package:smartcompre/models/item_compra.dart';
 import 'listas_screen.dart';
 import '../core/constants/categorias_por_tipo.dart';
 import '../core/utils/calculo_subtotal.dart';
+import '../widgets/cartao_produto_lista.dart';
 import '../core/utils/categoria_normalizer.dart';
 import '../core/utils/nome_produto_manual_normalizer.dart';
 import '../core/utils/ordenacao_alfabetica.dart';
@@ -92,7 +94,7 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) {
-            return AlertDialog(
+            return _DialogProduto(
               title: const Text('Adicionar Produto'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -258,7 +260,7 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) {
-            return AlertDialog(
+            return _DialogProduto(
               title: const Text('Editar Produto'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -443,6 +445,34 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
     );
   }
 
+  Future<void> _abrirCaptura(Widget tela) async {
+    final item = await Navigator.of(
+      context,
+    ).push<ItemCompra>(MaterialPageRoute(builder: (_) => tela));
+    if (!mounted || item == null) return;
+
+    setState(() {
+      produtos.insert(0, {
+        'nome': item.produto,
+        'peso': item.peso,
+        'categoria': item.categoria,
+        'quantidade': item.quantidade,
+        'preco': item.precoKg ?? item.total ?? 0.0,
+        'subtotal': item.total ?? 0.0,
+      });
+      recalcularTotal();
+    });
+    final indice = ListasRepository.listasSalvas.indexWhere(
+      (lista) => lista['id'] == widget.listaId,
+    );
+    if (indice != -1) {
+      final lista = ListasRepository.listasSalvas[indice];
+      lista['produtos'] = List<Map<String, dynamic>>.from(produtos);
+      lista['total'] = total;
+      await ListasRepository.salvarListas();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final produtosFiltrados = produtos.asMap().entries.where((entrada) {
@@ -450,29 +480,29 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('🛒 Cadastro de Produtos')),
+      appBar: AppBar(
+        title: Text(widget.nomeLista),
+        actions: [
+          TextButton.icon(
+            onPressed: () => _abrirCaptura(
+              CompararProdutosScreen(
+                tipoEstabelecimento: widget.tipoEstabelecimento,
+              ),
+            ),
+            icon: const Icon(Icons.compare_arrows),
+            label: const Text('Comparar'),
+          ),
+        ],
+      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+        child: _AreaProdutos(
+          construir: (compacta) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                widget.nomeLista,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
                 '📍 ${widget.nomeLocal}',
-                style: const TextStyle(fontSize: 16, color: Colors.grey),
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
-
-              const SizedBox(height: 20),
 
               Row(
                 children: [
@@ -533,67 +563,35 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                 ],
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
 
-              Expanded(
+              _dimensionarListaProdutos(
+                compacta: compacta,
                 child: produtosFiltrados.isEmpty
                     ? const Center(child: Text('Nenhum produto adicionado.'))
                     : ListView.builder(
+                        key: PageStorageKey(widget.listaId),
                         itemCount: produtosFiltrados.length,
                         itemBuilder: (context, index) {
                           final entrada = produtosFiltrados[index];
                           final produto = entrada.value;
 
-                          return Card(
-                            child: ListTile(
-                              leading: CircleAvatar(
-                                child: Text('${index + 1}'),
-                              ),
-                              title: Text(
-                                '${produto['nome']} | '
-                                '🏷️ ${produto['categoria']} | '
-                                '⚖️ ${produto['peso'] ?? '-'} kg | '
-                                '${produto['quantidade']} x '
-                                '${formatoMoeda.format(produto['preco'])}',
-                              ),
-                              subtitle: Text(
-                                'Subtotal: ${formatoMoeda.format(produto['subtotal'])}',
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    onPressed: () {
-                                      editarProduto(entrada.key);
-                                    },
-                                    icon: const Icon(
-                                      Icons.edit,
-                                      color: Colors.blue,
-                                    ),
-                                  ),
-                                  IconButton(
-                                    onPressed: () {
-                                      excluirProduto(entrada.key);
-                                    },
-                                    icon: const Icon(
-                                      Icons.delete,
-                                      color: Colors.red,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          return CartaoProdutoLista.daLista(
+                            produto: produto,
+                            numero: index + 1,
+                            editar: () => editarProduto(entrada.key),
+                            excluir: () => excluirProduto(entrada.key),
                           );
                         },
                       ),
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
 
               Text(
                 '💰 Total: ${formatoMoeda.format(total)}',
                 style: const TextStyle(
-                  fontSize: 30,
+                  fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -602,51 +600,11 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                 children: [
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: () async {
-                        final item = await Navigator.push<ItemCompra>(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => CameraScreen(
-                              tipoEstabelecimento: widget.tipoEstabelecimento,
-                            ),
-                          ),
-                        );
-
-                        if (!mounted) return;
-
-                        if (item == null) {
-                          return;
-                        }
-
-                        setState(() {
-                          produtos.insert(0, {
-                            'nome': item.produto,
-                            'peso': item.peso,
-                            'categoria': item.categoria,
-                            'quantidade': item.quantidade,
-                            'preco': item.precoKg ?? item.total ?? 0.0,
-                            'subtotal': item.total ?? 0.0,
-                          });
-
-                          recalcularTotal();
-                        });
-
-                        final indiceLista = ListasRepository.listasSalvas
-                            .indexWhere(
-                              (lista) => lista['id'] == widget.listaId,
-                            );
-
-                        if (indiceLista != -1) {
-                          ListasRepository
-                                  .listasSalvas[indiceLista]['produtos'] =
-                              List<Map<String, dynamic>>.from(produtos);
-
-                          ListasRepository.listasSalvas[indiceLista]['total'] =
-                              total;
-
-                          await ListasRepository.salvarListas();
-                        }
-                      },
+                      onPressed: () => _abrirCaptura(
+                        CameraScreen(
+                          tipoEstabelecimento: widget.tipoEstabelecimento,
+                        ),
+                      ),
                       icon: const Icon(Icons.photo_camera, size: 28),
                       label: const Text(
                         'Capturar',
@@ -656,7 +614,7 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(60),
+                        minimumSize: const Size.fromHeight(48),
                       ),
                     ),
                   ),
@@ -674,17 +632,17 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(60),
+                        minimumSize: const Size.fromHeight(48),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
 
               SizedBox(
                 width: double.infinity,
-                height: 60,
+                height: 48,
                 child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.push(
@@ -700,11 +658,72 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
           ),
         ),
       ),
+    );
+  }
+}
 
-      bottomNavigationBar: Container(
-        height: 120,
-        color: Colors.grey.shade200,
-        child: const Center(child: Text('Espaço para Banner')),
+class _AreaProdutos extends StatelessWidget {
+  final Widget Function(bool compacta) construir;
+
+  const _AreaProdutos({required this.construir});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      child: LayoutBuilder(
+        builder: (context, limites) {
+          final compacta = limites.maxHeight < 420;
+          return SingleChildScrollView(
+            primary: false,
+            child: SizedBox(
+              height: compacta ? null : limites.maxHeight,
+              child: construir(compacta),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+Widget _dimensionarListaProdutos({
+  required bool compacta,
+  required Widget child,
+}) {
+  return compacta ? SizedBox(height: 144, child: child) : Expanded(child: child);
+}
+
+class _DialogProduto extends StatelessWidget {
+  final Widget title;
+  final Widget content;
+  final List<Widget> actions;
+
+  const _DialogProduto({
+    required this.title,
+    required this.content,
+    required this.actions,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: title,
+      scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 8),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          content,
+          const SizedBox(height: 16),
+          OverflowBar(
+            alignment: MainAxisAlignment.end,
+            overflowAlignment: OverflowBarAlignment.end,
+            spacing: 8,
+            children: actions,
+          ),
+        ],
       ),
     );
   }

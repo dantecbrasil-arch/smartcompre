@@ -9,6 +9,11 @@ import 'pages/estabelecimentos_page.dart';
 import 'models/estabelecimento.dart';
 import 'repositorios/estabelecimentos_repository.dart';
 import 'screens/manual_usuario_screen.dart';
+import 'services/relatos_ocr.dart';
+import 'services/envio_relatos_ocr.dart';
+import 'widgets/publicidade_simulada.dart';
+
+const _modoPremiumPadrao = false;
 
 String _normalizarNomeLista(String valor) {
   final texto = valor.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
@@ -48,7 +53,9 @@ Future<void> main() async {
 }
 
 class SmartCompreApp extends StatelessWidget {
-  const SmartCompreApp({super.key});
+  final bool premium;
+
+  const SmartCompreApp({super.key, this.premium = _modoPremiumPadrao});
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +63,8 @@ class SmartCompreApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'SmartCompre',
       theme: ThemeData(primarySwatch: Colors.green),
+      builder: (context, child) =>
+          PublicidadeSimulada(premium: premium, child: child!),
       home: const HomePage(),
     );
   }
@@ -73,6 +82,105 @@ class _HomePageState extends State<HomePage> {
 
   final TextEditingController listaController = TextEditingController();
   Estabelecimento? estabelecimentoSelecionado;
+  bool _operandoRelatos = false;
+  String? _estadoRelatos;
+
+  @override
+  void initState() {
+    super.initState();
+    EnvioRelatosOcr.instancia.iniciar();
+  }
+
+  Future<String?> _enviarRelatosAnteriores() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Enviar relatos anteriores'),
+        content: const Text(
+          'A equipe SmartCompre receberá os relatos já salvos que ainda '
+          'não foram enviados, incluindo os recortes anexados anteriormente. '
+          'Os arquivos continuarão no aparelho.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmar envio'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmar != true) return null;
+    final novos = await EnvioRelatosOcr.instancia.enfileirarAnteriores();
+    return novos == 0
+        ? 'Nenhum relato novo na fila. Envios pendentes serão retomados.'
+        : 'Relatos adicionados à fila de envio.';
+  }
+
+  Future<void> _operarRelatos(Future<String?> Function() acao) async {
+    if (_operandoRelatos) return;
+    setState(() {
+      _operandoRelatos = true;
+      _estadoRelatos = null;
+    });
+    String? mensagem;
+    try {
+      mensagem = await acao();
+    } catch (_) {
+      mensagem =
+          'Não foi possível concluir. Os relatos locais continuam disponíveis.';
+    } finally {
+      if (mounted) {
+        setState(() {
+          _operandoRelatos = false;
+          _estadoRelatos = mensagem;
+        });
+      }
+    }
+  }
+
+  Future<String?> _exportarRelatos() async {
+    return switch (await RelatosOcr.exportar()) {
+      'exportado' => 'ZIP de relatos exportado.',
+      'vazio' => 'Nenhum relato salvo para exportar.',
+      _ => null,
+    };
+  }
+
+  Future<String?> _configurarPastaDeRelatos() async {
+    final vinculada = await RelatosOcr.pastaVinculada();
+    if (!mounted) return null;
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Pasta automática dos relatos'),
+        content: Text(vinculada
+            ? 'Desligar interrompe a criação de novos ZIPs na pasta vinculada. Os relatos locais e os ZIPs já criados serão mantidos.'
+            : 'Se você autorizar uma pasta, cada novo relato também criará um ZIP nela. '
+              'Se escolher uma pasta em nuvem, o provedor poderá sincronizar esses arquivos. '
+              'Você pode desligar essa opção a qualquer momento.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(vinculada ? 'Desligar' : 'Escolher pasta'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmar != true) return null;
+    if (vinculada) {
+      await RelatosOcr.desvincularPasta();
+      return 'Exportação automática desligada.';
+    }
+    return await RelatosOcr.vincularPasta() ? 'Pasta vinculada.' : null;
+  }
 
   void _limparFormularioLista() {
     setState(() {
@@ -96,7 +204,20 @@ class _HomePageState extends State<HomePage> {
         listaController.text.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('SmartCompre'), centerTitle: true),
+      appBar: AppBar(
+        centerTitle: true,
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('SmartCompre'),
+              SizedBox(width: 10),
+              Text('1.0.6 (15)', style: TextStyle(fontSize: 15)),
+            ],
+          ),
+        ),
+      ),
       body: Center(
         child: SingleChildScrollView(
           child: Padding(
@@ -347,6 +468,33 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  onPressed: _operandoRelatos
+                      ? null
+                      : () => _operarRelatos(_exportarRelatos),
+                  icon: const Icon(Icons.archive_outlined),
+                  label: const Text('Exportar relatos ZIP'),
+                ),
+                if (EnvioRelatosOcr.instancia.disponivel)
+                  TextButton.icon(
+                    onPressed: _operandoRelatos
+                        ? null
+                        : () => _operarRelatos(_enviarRelatosAnteriores),
+                    icon: const Icon(Icons.upload_outlined),
+                    label: const Text('Enviar relatos anteriores'),
+                  ),
+                TextButton(
+                  onPressed: _operandoRelatos
+                      ? null
+                      : () => _operarRelatos(_configurarPastaDeRelatos),
+                  child: const Text('Pasta automática dos relatos'),
+                ),
+                if (_estadoRelatos case final estado?)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(estado, textAlign: TextAlign.center),
+                  ),
               ],
             ),
           ),

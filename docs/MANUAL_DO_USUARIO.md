@@ -25,6 +25,10 @@ O estabelecimento e o nome da lista são necessários para habilitar a criação
 
 ## Funcionalidades disponíveis
 
+### Faixa de publicidade simulada
+
+Na versão gratuita, a faixa **Publicidade simulada** aparece abaixo da barra de status e acima do cabeçalho durante a navegação, inclusive na câmera e no manual. É uma demonstração local sem links, anúncios reais ou conexão de rede.
+
 ### Estabelecimentos
 
 O cadastro de estabelecimentos pode ser aberto pelo campo Estabelecimento na tela inicial.
@@ -65,7 +69,20 @@ As alterações de produtos e o total da lista são salvos no dispositivo.
 
 Para alterar ou remover um produto, use as ações de edição ou exclusão exibidas junto ao item.
 
+Nas telas de produtos e de detalhes da lista, cada cartão mostra o nome, a categoria, a quantidade e o preço. Produtos vendidos por kg também exibem o peso de cada pacote. O número do item e as ações ficam na parte inferior, junto ao subtotal.
+
 Toque em **Pesquisar**, digite parte do nome do produto e toque em **Concluir**. Use as ações ao lado do resultado desejado para editá-lo ou excluí-lo. O total continua incluindo todos os produtos da lista, inclusive os que a pesquisa ocultou. Toque em **Voltar** junto à pesquisa para exibir todos os produtos novamente.
+
+### Comparar produtos pela etiqueta
+
+1. Abra uma lista e toque em **Comparar**. Fotografe a primeira etiqueta e use **Adicionar foto** para capturar outras.
+2. Confira conteúdo, preço e condições de venda. Quando faltarem dados ou as opções forem diferentes, use **Conferir** para corrigir os campos ou confirmar se os produtos são comparáveis. Para rolos, confira também folha e metragem.
+3. Observe o menor preço equivalente, a referência e o valor a pagar pelas embalagens inteiras. Entre as opções comparáveis, cartões em verde-claro indicam o menor preço equivalente, em amarelo-claro indicam preço intermediário, e em vermelho-claro indicam o maior. As condições de atacado e cartão precisam ser atendidas. Remova uma opção quando quiser recalcular.
+Se a etiqueta trouxer a quantidade de rolos e o comprimento de cada um, o cartão mostra o total da embalagem em metros. Por exemplo, **36 rolos × 20 m = 720 m no total**. A metragem total ajuda a comparar o conteúdo quando os pacotes têm quantidades de rolos diferentes.
+
+Depois de duas fotos, toque em **Comparar** ou adicione uma terceira foto antes de comparar. Para rolos com comprimentos diferentes, confira se a folha e a largura são iguais antes de tocar no botão. O resultado usa o preço por 100 m. O total de metros aparece em negrito.
+
+4. Toque em **Escolher** para adicionar a opção diretamente ao carrinho pelo preço de venda. O app usa a categoria do catálogo ou Outros. Se a leitura precisar de revisão, confira os dados e toque novamente em **Escolher**.
 
 ### Captura de etiquetas pela câmera
 
@@ -75,13 +92,45 @@ Toque em **Pesquisar**, digite parte do nome do produto e toque em **Concluir**.
 4. No cadastro, escolha a opção de preço aplicável ou corrija o valor manualmente. O aplicativo apresenta separadamente varejo, atacado e preço com cartão Passaí Cred, mesmo quando os valores coincidem.
 5. Revise e confirme os dados antes de salvar o produto.
 
+Quando o código passa na verificação e ainda não está no catálogo local, inclua a embalagem na descrição do produto, marque **Confirmo este código, produto e embalagem** e toque em **Salvar** para guardar o vínculo no aparelho. Ao ler esse código novamente, o aplicativo mostra a descrição confirmada para comparação. Se a descrição divergir, confira a etiqueta e ajuste o cadastro. O vínculo anterior é preservado. Códigos inválidos ou de circulação restrita continuam disponíveis para conferência visual.
+
+Se houver um único código EAN ou UPC legível no recorte da etiqueta, o cadastro mostra **Código de barras lido**. Posicione o código dentro da área indicada junto com a etiqueta. Se o código estiver ilegível, fora da área ou houver códigos diferentes no quadro, continue conferindo o produto e o preço pelo OCR.
+
+Toque uma vez em **Relatar erro de leitura** para enviar à equipe SmartCompre uma imagem da área da etiqueta, quando disponível, junto com os textos e suas posições, o resultado da leitura, a releitura e os campos conferidos. Confira antes de tocar se a área da etiqueta contém algo que você prefere não compartilhar. Sem imagem, seguem apenas os dados. Não é preciso fazer login, escolher pasta ou incluir o produto na compra.
+
+Se você tocar em **Salvar** nesse mesmo cadastro após relatar o erro, a equipe também receberá os campos finais do produto vinculados à leitura original, sem repetir a imagem. Sair sem salvar encerra o relato sem esse complemento. Outras compras não são vinculadas.
+
+O relato é salvo primeiro no aparelho. **Envio pendente** indica que o recebimento ainda não foi confirmado. O aplicativo tenta novamente ao detectar conexão ou ao ser reaberto. **Enviado** confirma que a equipe recebeu o relato. Para evitar duplicidade, o botão fica desativado para essa captura. Em versões sem envio à equipe, o toque salva o relato localmente com a imagem disponível. A versão aparece no topo da tela inicial.
+
+Na tela inicial, **Enviar relatos anteriores** pede confirmação antes de colocar na fila os relatos já salvos, inclusive os recortes anexados na época. Relatos que excedem o limite de envio continuam no aparelho e podem ser exportados em ZIP.
+
+Na tela inicial, toque em **Exportar relatos ZIP** e selecione uma pasta pelo seletor do Android. Se o Google Drive estiver disponível no seletor, você pode escolher a pasta **SmartCompre – Erros OCR** lá. Cancelar a exportação preserva os relatos no aparelho.
+
+Em **Pasta automática dos relatos**, você pode autorizar uma pasta compatível para receber um ZIP novo a cada relato. Os relatos permanecem no aparelho e os ZIPs já existentes são preservados. Use a exportação manual se o provedor não oferecer acesso à pasta ou se a cópia falhar. Você pode desligar a exportação automática na tela inicial.
+
+O rodapé mantém os botões de quantidade, o subtotal e **Salvar** acessíveis enquanto você percorre os campos do cadastro.
+
+No cadastro, os preços e o subtotal aparecem em destaque. As condições de atacado e cartão ficam em uma linha separada, e o nome pode ser editado em um campo de até duas linhas visíveis.
+
 O reconhecimento pode falhar se a etiqueta estiver desfocada, parcialmente coberta ou fora da área de captura. Confira sempre nome, categoria, peso, quantidade e preço; corrija os dados antes de confirmar quando necessário.
 
 O preço de atacado fica disponível quando a quantidade atinge o mínimo indicado na etiqueta. O aplicativo sugere a opção para você escolher. Se a quantidade cair abaixo do mínimo, escolha outro preço ou informe o valor correto. Se o enquadramento ou a leitura deixar o preço incerto, confira a etiqueta e preencha os dados antes de salvar. Valores equivalentes por kg, litro ou 100 g, caixa fechada e totais de conjuntos impressos na etiqueta ficam fora das opções de venda.
 
+O mínimo de atacado pode ser lido quando a condição, o número e a palavra “unidades” estão em linhas separadas na região do atacado. Quando há indícios nessa região, o aplicativo pode reler uma vez um recorte ampliado da mesma foto, no dispositivo. Um número isolado na etiqueta mantém o atacado bloqueado.
+
+Se a foto mostrar duas etiquetas, confira se o nome e o preço pertencem ao mesmo produto. O aplicativo pode separar títulos repetidos e sugerir CARVÃO quando ler CARVA0 antes da marca e da medida. Confira a sugestão antes de salvar. Se o preço estiver em branco, digite o valor ou fotografe uma única etiqueta.
+
+Se o nome aparecer duas vezes e a primeira linha estiver cortada no topo, o aplicativo pode sugerir a segunda linha para conferência. Confira a gramatura e as condições da oferta antes de salvar. Se houver letras no lugar dos números, corrija o campo ou fotografe novamente com uma margem acima do nome.
+
+Se aparecer **Mínimo não identificado**, toque em **Conferir mínimo de atacado** e confira a etiqueta. Confirme ou corrija a quantidade sugerida quando houver uma, ou digite o mínimo que consta na etiqueta. Enquanto o mínimo estiver pendente ou a quantidade da compra ficar abaixo dele, o preço de atacado fica indisponível. Se não puder conferir a condição, escolha outro preço aplicável ou informe o valor correto manualmente.
+
+O nome sugerido pode omitir uma linha repetida do OCR quando os títulos vizinhos quase coincidem. Confira o nome, a marca, a variante, a embalagem e a categoria antes de salvar.
+
+Se a leitura trouxer um fragmento de moeda corrompido, o aplicativo pode manter o valor encontrado e pedir revisão. Confira o produto, a moeda na etiqueta e se a venda é por peso ou por unidade antes de salvar.
+
 Para venda por kg, se a diferença entre o total original lido e o valor calculado de uma embalagem passar de R$ 1,00, aparece um alerta. Ele mostra os dois valores, o peso por embalagem e o preço por kg, mesmo se você limpar o campo **Total**. Toque em **Corrigir** para voltar à edição ou em **Usar valor calculado** para salvar este item com o valor calculado por embalagem multiplicado pela quantidade. Fechar o alerta ou voltar à edição mantém o item sem salvar.
 
-Se a câmera sugerir peso e preço/kg para um produto vendido por unidade, limpe os dois campos e informe o preço de venda de uma unidade no campo **Total**. Confira a prévia ao alterar a quantidade.
+Use **Por unidade** para lata, caixa ou pacote com preço próprio e informe o preço de venda no campo **Total**. Use **Por kg** para preencher ou corrigir o peso de uma embalagem e o preço por kg. Cada modo usa seus próprios valores. Ao alternar, os dados preenchidos no outro modo ficam disponíveis para conferência.
 
 Para um produto a granel com preço por kg, informe o peso de uma embalagem se a etiqueta só trouxer o preço por kg.
 

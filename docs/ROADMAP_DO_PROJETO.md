@@ -8,8 +8,14 @@ As fases abaixo são uma sugestão de sequência, não um compromisso. Podem ser
 
 ### Situação atual das propostas
 
+- **Em validação:** separação de nomes em etiquetas repetidas e sugestão de CARVÃO para CARVA0 com medida. Conferir no Xiaomi com duas etiquetas de carvão e preservar códigos alfanuméricos.
+
+- **Em validação no Xiaomi:** versão 1.0.6 (15) na tela inicial, relato em um toque sem diálogo e complemento sem imagem no salvamento do mesmo cadastro. O campo relatoOriginalId em camposConferidos identifica o relato inicial. Tratar os campos finais como informação do usuário sujeita a conferência.
+
+- **Em validação no Xiaomi:** separar o título cortado de sua repetição e recuperar cabeçalhos de atacado com letras trocadas em tabelas com cartão e varejo. Validar o mínimo com nova captura. Preservar a leitura original no diagnóstico.
+
 - **Ideias registradas:** possibilidades ainda sem planejamento aprovado.
-- **Funcionalidades planejadas:** Comparador Inteligente de Produtos por Captura Sequencial (seção 17.1), com registro aprovado em 13/12/2026 e implementação pendente de autorização.
+- **Comparador Inteligente de Produtos por Captura Sequencial:** fluxo local em validação (seção 17.1).
   - Também têm registro aprovado e implementação pendente de autorização a ampliação da contribuição de preços (Fase 3 e seção 18), as recompensas por contribuições (Fase 4, item I) e o canal de sugestões e diagnóstico de leitura (seção 20).
 - **Em desenvolvimento:** nenhuma das propostas deste roadmap está identificada como em desenvolvimento nesta revisão.
 - **Aguardando aprovação:** ampliar a padronização de textos para campos ainda não abrangidos requer definir escopo e regras.
@@ -164,7 +170,9 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 - Sempre que tecnicamente adequado, o código poderá ser reconhecido na mesma imagem recortada utilizada pelo OCR.
 - A leitura do código da embalagem será considerada complementar e não obrigatória.
 - Códigos serão armazenados como texto para preservar zeros iniciais.
-- A identidade comercial do produto deverá ser separada dos registros de preço por estabelecimento e data.
+- A identidade comercial do produto deverá ser separada do histórico de preços por estabelecimento, data e condição de venda, incluindo modalidade, exigência de cartão e quantidade mínima.
+- Códigos internos ou de produtos pesados terão o alcance restrito à loja ou rede que os emitiu, conforme origem verificada. Não deverão funcionar como identidade universal.
+- Um dígito verificador válido indica consistência do código. A identidade do produto e da embalagem depende de fonte e correspondência verificadas.
 - Deverão ser diferenciadas comparações entre produtos idênticos e produtos equivalentes.
 
 ### 17. Comparação por equivalência
@@ -174,16 +182,17 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 - Exemplos a considerar: caixa com 12 unidades de leite versus unidade avulsa e embalagem de 5 litros versus embalagem de 1 litro.
 - Deverão ser diferenciados preço efetivo de venda, conteúdo da embalagem, quantidade adquirida e preço equivalente.
 - O preço equivalente não substituirá o preço efetivo de venda.
-- A comparação direta antes da inclusão na lista está planejada na seção 17.1 e depende de autorização para implementação.
+- A comparação direta antes da inclusão na lista está integrada ao fluxo local descrito na seção 17.1.
 - O funcionamento atual das opções de varejo e atacado deverá ser preservado.
 
 #### 17.1 Comparador Inteligente de Produtos por Captura Sequencial
 
-**13/12/2026 — Planejado.** Registro aprovado. Implementação pendente de autorização.
+**15/12/2026 — fluxo local integrado.** Disponível na cópia de desenvolvimento, com cenários automatizados. A confirmação em Android e a contribuição opcional em nuvem seguem pendentes.
 
 - Na tela de compras, **Comparar Produtos** abrirá a câmera. Cada foto preencherá automaticamente uma opção na mesma lista temporária. O botão **+** permitirá fotografar mais opções, sem limite fixo de duas. O usuário poderá remover opções individualmente, com recálculo automático, ou sair com o carrinho intacto.
 - A captura deverá identificar produto, preço de venda, quantidade contida na embalagem, unidade, metragem, promoções, preços de atacado e varejo e quantidades mínimas aplicáveis. Para dados faltantes ou incertos, o aplicativo tentará consultar o catálogo pelo código de barras, solicitar uma foto complementar ou pedir confirmação apenas do dado incerto. A comparação dispensará digitação, com correção manual opcional.
 - A comparação usará uma base comum e compatível por unidade ou rolo, kg, litro, 100 m ou rendimento. Deverá sinalizar a metragem e o tipo de folha, quando aplicáveis. Opções incompatíveis aparecerão sem classificação.
+- Comparar após duas ou três fotos exibe o resultado na base compatível. Escolher inclui diretamente no carrinho. Validação física pendente.
 - A interface destacará em verde o menor custo equivalente elegível. Deverá mostrar a economia em reais e em percentual, com a opção de referência e as quantidades equivalentes, além do desembolso real e da quantidade mínima para o preço de atacado.
 - **Exemplo.** Com a mesma metragem por rolo e o mesmo tipo de folha, um pacote de 36 rolos por R$ 29,00 equivale a três pacotes de 12 rolos a R$ 12,99 cada, que custam R$ 38,97. A exibição arredondada mostra R$ 0,81 por rolo e R$ 1,08 por rolo, respectivamente. A economia é de R$ 9,97 (25,58%) em relação aos três pacotes. A comparação e a economia usarão os valores antes do arredondamento para exibição.
 - O usuário poderá escolher qualquer opção e adicioná-la uma única vez pelo preço de venda, com uma quantidade válida para as condições da oferta. O aplicativo reaproveitará os dados capturados, sem exigir nova foto ou digitação.
@@ -217,6 +226,16 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 ### 19. Evolução do OCR e inteligência artificial
 
 - **Etapa 04A — implementada localmente.** A captura mantém as posições reconhecidas pelo ML Kit para associar títulos e valores. O cadastro apresenta as condições de varejo, atacado e cartão, e encaminha leituras ambíguas para revisão. A validação local cobre geometrias sintéticas, transcrições de nove etiquetas e o fluxo de escolha no cadastro. A validação com as fotos originais em Android permanece pendente.
+- **Etapa 04B.1 — ajuste a partir do teste em Android.** A captura da etiqueta Batata Palha Amavita mostrou “A UNIDADE” como nome e deixou o mínimo de atacado sem identificar. A correção filtra esses rótulos, evita repetir a descrição e associa a condição fragmentada quando a leitura é suficiente. O cadastro mantém a lógica de categoria do catálogo e a opção inicial. Texto, posições e resultado interpretado ficam disponíveis em logs locais apenas em builds de debug.
+- **Etapa 04B.2 — implementada e validada em testes automatizados locais.** A sugestão de nome usa títulos vizinhos, a condição mínima é associada à região do atacado e um indício espacial pode acionar uma releitura local do recorte. Condições incertas seguem para confirmação no cadastro. Validação com fotos reais em Android pendente.
+- **Etapa 04B.3A — implementada localmente.** Faixa superior de publicidade simulada no modo gratuito, com altura de 50 dp reservada fora da navegação. O modo premium é configurável em código e libera todo o espaço da faixa. A validação da prévia real em Android está pendente.
+- **Etapa 04B.3B — implementada localmente.** Cadastro após a captura com seleção explícita entre venda por unidade e por kg, opções de preço compactas e rodapé fixo para quantidade, subtotal e salvamento.
+- **Etapa 04B.3B.1 — implementada localmente.** Maior destaque para preços e subtotal, condições em linha própria, nome com edição em até duas linhas visíveis e botão Salvar fixo com contraste reforçado.
+- **Etapa 04B.3C — implementada localmente.** Cartão compacto compartilhado entre produtos e detalhes da lista, com nome em largura total, peso por pacote quando aplicável, ações e subtotal no rodapé do cartão. Conferência da densidade no Moto G62 pendente.
+- **Etapa 04C — implementada na cópia de desenvolvimento.** Lê EAN e UPC no recorte já utilizado pelo OCR e mostra um código único no cadastro. Sem código legível, diante de códigos distintos ou de falha no leitor, o OCR segue o fluxo normal. A validação com câmera no Android permanece pendente.
+- **Etapa 04D — implementada na cópia de desenvolvimento.** Valida formato e dígito verificador, sinaliza códigos de circulação restrita e permite vincular a descrição do produto com sua embalagem ao catálogo local mediante confirmação. Divergências são exibidas no cadastro. A validação no Android continua adiada.
+- **Etapa 04E — estudo documental concluído.** O [estudo de consulta por GTIN](ESTUDO_CATALOGO_GTIN.md) cobre a GS1 Brasil, Open Food Facts e a consulta fiscal. O catálogo local permanece como base. Piloto e integração dependem de decisão posterior, com preço, cobertura e termos de uso a confirmar.
+- **Etapa 05 — comparador local integrado na cópia de desenvolvimento.** Capturas sequenciais alimentam uma sessão temporária. A tela permite conferir dados, remover opções, recalcular e enviar uma escolha ao cadastro pelo preço de venda. A conferência de câmera e recorte no Android e a contribuição de preços em nuvem seguem pendentes.
 - Os cenários atualmente funcionais deverão ser preservados.
 - Deverá ser avaliado o uso de posição, tamanho e contexto dos textos reconhecidos na etiqueta.
 - Preços principais deverão ser distinguidos de informações complementares em letras menores.
@@ -231,6 +250,9 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 
 ### 20. Diagnóstico colaborativo e melhoria contínua
 
+- **Etapa 04B.5A — implementação local.** Registro voluntário no cadastro após a captura, inclusive se a leitura vier incompleta. O relato privado reúne texto, posições, leitura interpretada, releitura quando houver e campos conferidos. O recorte depende de escolha explícita. Exportação manual em ZIP pelo seletor Android e vínculo opcional revogável com pasta compatível, que recebe um ZIP novo por relato. A conferência com provedores de documentos no aparelho fica pendente.
+- **Etapa 04B.5B — implementação local.** Envio voluntário à equipe por HTTPS, com fila privada persistente e ID estável para retentativas. Um relato anterior, com ou sem recorte, só entra na fila após confirmação. A exportação por ZIP e o vínculo de pasta da etapa 04B.5A continuam disponíveis.
+
 - Poderão ser disponibilizados futuramente mecanismos de identificação e comunicação de falhas nas versões gratuita e premium.
 - Mediante autorização, poderão ser coletados imagem recortada, texto bruto do OCR, interpretação original, correção confirmada e informações técnicas necessárias.
 - Caso a imagem original seja necessária para investigar falhas de recorte, será solicitada autorização específica.
@@ -239,7 +261,7 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 - Casos reais confirmados poderão ser convertidos em testes automatizados de regressão.
 - Correções individuais não alterarão automaticamente as regras de todos os usuários sem validação.
 
-**Canal de sugestões e diagnóstico por tentativa.** Planejado, com implementação pendente de autorização.
+**Canal de sugestões e diagnóstico por tentativa.** O relato local de OCR faz parte da etapa 04B.5A. O canal geral, a transferência a um serviço de triagem e os recursos abaixo além do relato local permanecem planejados.
 
 **Evidência de campo — 15/12/2026:** a pasta privada de diagnóstico contém sete arquivos ZIP recebidos, incluindo dois posteriores à última conferência. Há relatos de uso da versão 1.0.6+15, enquanto o pubspec da branch remota ainda declara 1.0.5+14. A existência dos arquivos confirma recebimento de evidências, não a implementação integral do canal descrito abaixo. Reconciliar código local, versão, consentimento, fila e associação de correções antes de atualizar o status funcional. Agrupar por `relatoOriginalId`; complementos não são novos erros. Não publicar recortes ou dados pessoais no Git.
 
@@ -250,6 +272,13 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 - Manter os relatos em base separada da coleta de preços da Fase 3. Prever painel de triagem por recorrência e impacto, com estados **Recebida**, **Em análise**, **Em correção**, **Em testes** e **Resolvida**. Estudar o uso futuro de IA para agrupar relatos e sugerir testes de regressão, com revisão humana.
 
 ### 21. Comparação geográfica complementar
+
+**Proposta futura — conferir a filial da lista antes de contribuir com preços**
+
+- Ao entrar no aplicativo com uma lista ativa e ao abrir a captura em qualquer lista, verificar se o `estabelecimentoId` identifica a filial correta, vinculada a um Google Place ID e às coordenadas do estabelecimento.
+- Usar a posição e a precisão fornecidas pelo GPS, considerando a atualidade da leitura, a proximidade da filial e as lojas vizinhas. Em caso de ambiguidade ou divergência, pedir confirmação sem trocar a filial automaticamente.
+- Permitir o uso local também quando faltarem GPS, sinal ou permissão. Sinalizar a confiabilidade da associação entre preço e filial antes de uma eventual contribuição na nuvem.
+- Limitar a consulta aos momentos previstos, sem rastreamento contínuo, e evitar guardar coordenadas pessoais. A implementação e a definição das permissões ficam para uma etapa futura.
 
 - Poderão ser realizadas pesquisas em qualquer cidade onde existam informações disponíveis.
 - Localização e identificação do estabelecimento poderão associar contribuições.
@@ -262,8 +291,7 @@ Esta seção consolida decisões e possibilidades discutidas em 29/11/2026 sem a
 
 ### 22. Modelo comercial, publicidade e permissões
 
-- A versão gratuita será financiada por publicidade, com banner em área reservada durante a utilização do aplicativo.
-- Uma área reservada para banner deverá ser prevista sem sobreposição aos controles essenciais.
+- A versão gratuita tem uma faixa de publicidade simulada em área reservada, conforme a etapa 04B.3A. Publicidade real, integração com SDK, controle de acesso e compras permanecem como propostas futuras, pendentes de aprovação.
 - O planejamento das interfaces deverá considerar o espaço publicitário e seu impacto na tela da câmera e no recorte.
 - Todas as versões premium serão livres de publicidade, independentemente do módulo contratado.
 - Contratações independentes de módulos poderão ser permitidas.

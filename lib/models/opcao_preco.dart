@@ -2,12 +2,14 @@ class OpcaoPreco {
   final String descricao;
   final double valor;
   final int? quantidadeMinima;
+  final int? minimoSugerido;
   final bool exigeCartao;
 
   const OpcaoPreco({
     required this.descricao,
     required this.valor,
     this.quantidadeMinima,
+    this.minimoSugerido,
     this.exigeCartao = false,
   });
 

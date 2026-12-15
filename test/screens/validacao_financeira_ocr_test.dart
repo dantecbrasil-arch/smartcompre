@@ -167,7 +167,9 @@ void main() {
     expect(find.text(_tituloAlerta), findsNothing);
     expect(resultado.isCompleted, isFalse);
 
-    await tester.enterText(_campo(_peso), '');
+    await _tocar(tester, find.text('Por unidade'));
+    expect(_campo(_peso), findsNothing);
+    expect(_campo(_preco), findsNothing);
     await tester.enterText(_campo('Total'), '8,50');
     await _tocar(tester, find.byIcon(Icons.add));
     await _tocar(tester, find.text('Salvar'));

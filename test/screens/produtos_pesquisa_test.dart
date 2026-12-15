@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smartcompre/data/listas_repository.dart';
 import 'package:smartcompre/screens/produtos_screen.dart';
+import 'package:smartcompre/widgets/cartao_produto_lista.dart';
 
 final _formatoMoeda = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$ ');
 
@@ -67,14 +68,15 @@ Finder _campo(String rotulo) => find.byWidgetPredicate(
   (widget) => widget is TextField && widget.decoration?.labelText == rotulo,
 );
 
-Finder _cafeComPreco(double preco) => find.textContaining(
-  RegExp('^Café \\| .*${RegExp.escape(_formatoMoeda.format(preco))}\$'),
+Finder _cafeComPreco(double preco) => find.ancestor(
+  of: find.textContaining(' × ${_formatoMoeda.format(preco)}'),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is CartaoProdutoLista && widget.nome == 'Café',
+  ),
 );
 
-Finder _acaoDoCafe(double preco, IconData icone) => find.descendant(
-  of: find.ancestor(of: _cafeComPreco(preco), matching: find.byType(ListTile)),
-  matching: find.byIcon(icone),
-);
+Finder _acaoDoCafe(double preco, IconData icone) =>
+    find.descendant(of: _cafeComPreco(preco), matching: find.byIcon(icone));
 
 Finder _totalExibido(double total) =>
     find.text('💰 Total: ${_formatoMoeda.format(total)}');
@@ -99,7 +101,7 @@ Future<void> _abrirPesquisaDeCafe(WidgetTester tester) async {
   await _adicionarProduto(tester, 'Arroz', '1', '10,00');
   await _adicionarProduto(tester, 'Café', '2', '12,00');
   await _adicionarProduto(tester, 'Café', '3', '18,00');
-  expect(find.textContaining('Arroz |'), findsOneWidget);
+  expect(find.text('Arroz'), findsOneWidget);
 
   await tester.tap(find.text('Pesquisar'));
   await tester.pumpAndSettle();
@@ -107,11 +109,17 @@ Future<void> _abrirPesquisaDeCafe(WidgetTester tester) async {
   await tester.tap(find.text('Concluir'));
   await tester.pumpAndSettle();
 
-  expect(find.textContaining('Arroz |'), findsNothing);
+  expect(find.text('Arroz'), findsNothing);
   expect(_cafeComPreco(12), findsOneWidget);
   expect(_cafeComPreco(18), findsOneWidget);
-  expect(find.widgetWithText(CircleAvatar, '1'), findsOneWidget);
-  expect(find.widgetWithText(CircleAvatar, '2'), findsOneWidget);
+  expect(
+    find.descendant(of: _cafeComPreco(12), matching: find.text('1')),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(of: _cafeComPreco(18), matching: find.text('2')),
+    findsOneWidget,
+  );
   expect(_totalExibido(88), findsOneWidget);
 }
 

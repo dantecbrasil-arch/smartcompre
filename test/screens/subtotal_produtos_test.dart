@@ -189,8 +189,9 @@ void main() {
     expect(find.textContaining('Possível erro de leitura'), findsOneWidget);
     await _tocar(tester, find.text('Corrigir'));
 
-    await tester.enterText(_campo(_peso), '');
-    await tester.enterText(_campo('Preço/Kg'), '');
+    await _tocar(tester, find.text('Por unidade'));
+    expect(_campo(_peso), findsNothing);
+    expect(_campo('Preço/Kg'), findsNothing);
     await tester.enterText(_campo('Total'), '18,50');
     await tester.pump();
     expect(find.text('Subtotal: R\$ 37,00'), findsOneWidget);

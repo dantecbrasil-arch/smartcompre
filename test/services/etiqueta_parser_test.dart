@@ -290,6 +290,136 @@ void main() {
     expect(atacado.disponivelPara(2), isTrue);
   });
 
+  group('04B.1 — Batata Palha Amavita', () {
+    const nome = 'BATATA PALHA AMAVITA 400g TRAD';
+
+    List<LinhaOcr> etiquetaCom(List<LinhaOcr> condicao) => [
+      _linha(nome, 22, 5, largura: 274),
+      _linha(nome, 22, 25, largura: 274),
+      _linha('ATACADO R\$ 13,90', 20, 72, largura: 104),
+      _linha('PASSAI CRED R\$ 13,90', 140, 72, largura: 128),
+      _linha('VAREJO R\$ 15,45', 288, 72, largura: 110),
+      _linha('A UNIDADE', 142, 93),
+      _linha('À UNIDADE', 300, 93),
+      const LinhaOcr(
+        'CX15 208,50 AM3 41,70',
+        limites: Rect.fromLTWH(22, 225, 206, 16),
+        elementos: [
+          ElementoOcr('CX15', Rect.fromLTWH(22, 225, 36, 16)),
+          ElementoOcr('208,50', Rect.fromLTWH(64, 225, 50, 16)),
+          ElementoOcr('AM3', Rect.fromLTWH(135, 225, 30, 16)),
+          ElementoOcr('41,70', Rect.fromLTWH(171, 225, 45, 16)),
+        ],
+      ),
+      _linha(
+        'Preço por 100g Atacado 3475,00 Varejo 3862,50',
+        23,
+        255,
+        largura: 350,
+      ),
+      ...condicao,
+    ];
+
+    for (final (direcao, condicao) in [
+      (
+        'descendente',
+        [
+          _linha('A PARTIR DE', 20, 106, largura: 91),
+          _linha('03', 51, 128, largura: 23),
+          _linha('UNIDADES', 23, 150, largura: 86),
+        ],
+      ),
+      (
+        'ascendente, com O3',
+        [
+          _linha('A PARTIR DE', 20, 167, largura: 91),
+          _linha('O3', 51, 145, largura: 23),
+          _linha('UNIDADES', 23, 123, largura: 86),
+        ],
+      ),
+      (
+        'da direita para a esquerda',
+        [
+          _linha('A PARTIR DE', 176, 129, largura: 91),
+          _linha('O3', 140, 127, largura: 23),
+          _linha('UNIDADES', 43, 130, largura: 86),
+        ],
+      ),
+    ]) {
+      test(
+        'prioriza a descrição e lê a condição $direcao com ordem permutada',
+        () {
+          for (var semente = 0; semente < 5; semente++) {
+            final linhas = etiquetaCom(condicao)..shuffle(Random(semente));
+            final leitura = EtiquetaParser.extrairLeitura(_leitura(linhas));
+            expect(leitura.opcoesPreco.first.quantidadeMinima, 3);
+            _conferirOpcoes(
+              leitura,
+              nome: nome,
+              atacado: 13.90,
+              varejo: 15.45,
+              minimo: 3,
+            );
+            final atacado = leitura.opcoesPreco.first;
+            expect(atacado.disponivelPara(2), isFalse);
+            expect(atacado.disponivelPara(3), isTrue);
+          }
+        },
+      );
+    }
+
+    test(
+      'dois mínimos espacialmente plausíveis mantêm o atacado bloqueado',
+      () {
+        final leitura = EtiquetaParser.extrairLeitura(
+          _leitura(
+            etiquetaCom([
+              _linha('A PARTIR DE', 20, 106, largura: 91),
+              _linha('03', 50, 128, largura: 23),
+              _linha('02', 54, 145, largura: 23),
+              _linha('UNIDADES', 23, 167, largura: 86),
+            ])..shuffle(Random(24)),
+          ),
+        );
+        expect(leitura.produto, nome);
+        expect(leitura.requerRevisao, isTrue);
+        final atacado = leitura.opcoesPreco.first;
+        expect(atacado.quantidadeMinima, isNull);
+        expect(atacado.disponivelPara(100), isFalse);
+        expect(leitura.opcoesPreco.last.valor, 15.45);
+      },
+    );
+
+    test('O3 distante da unidade não é aceito como mínimo', () {
+      final leitura = EtiquetaParser.extrairLeitura(
+        _leitura(
+          etiquetaCom([
+            _linha('A PARTIR DE', 20, 106, largura: 91),
+            _linha('O3', 50, 128, largura: 23),
+            _linha('UNIDADES', 292, 182, largura: 86),
+          ]),
+        ),
+      );
+      expect(leitura.produto, nome);
+      expect(leitura.requerRevisao, isTrue);
+      expect(leitura.opcoesPreco.first.quantidadeMinima, isNull);
+    });
+
+    test('o fallback textual usa o trio completo e descarta A UNIDADE', () {
+      final leitura = EtiquetaParser.extrair(
+        'A UNIDADE\n$nome\n$nome\nATACADO R\$ 13,90\nA PARTIR DE\nO3\n'
+        'UNIDADES\nPASSAI CRED R\$ 13,90\nA UNIDADE\nVAREJO R\$ 15,45\nA UNIDADE',
+      );
+      _conferirOpcoes(
+        leitura,
+        nome: nome,
+        atacado: 13.90,
+        varejo: 15.45,
+        minimo: 3,
+      );
+    });
+  });
+
   test('condição sem título legível não vira preço de varejo', () {
     final etiqueta = EtiquetaParser.extrair(
       'Vinho 750ml\n13,90\nA PARTIR DE 03 UNIDADES',

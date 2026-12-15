@@ -16,6 +16,23 @@ class CatalogoRepository {
 
   static const String _chaveCatalogo = 'catalogo_produtos';
 
+  static const _prefixoGtin = 'catalogo_gtin:';
+
+  Future<String?> buscarDescricaoPorGtin(String chave) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('$_prefixoGtin$chave');
+  }
+
+  Future<bool> confirmarDescricaoPorGtin(String chave, String descricao) async {
+    final nome = descricao.trim();
+    if (nome.isEmpty) return false;
+    final prefs = await SharedPreferences.getInstance();
+    final chaveLocal = '$_prefixoGtin$chave';
+    final existente = prefs.getString(chaveLocal);
+    if (existente != null) return existente == nome;
+    return prefs.setString(chaveLocal, nome);
+  }
+
   String normalizarNome(String nome) {
     return nome
         .toUpperCase()
@@ -165,6 +182,9 @@ class CatalogoRepository {
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.remove(_chaveCatalogo);
+    for (final chave in prefs.getKeys().where((chave) => chave.startsWith(_prefixoGtin))) {
+      await prefs.remove(chave);
+    }
 
     debugPrint('CATALOGO LIMPO');
   }

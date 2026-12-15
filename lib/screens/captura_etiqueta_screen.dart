@@ -2,8 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../services/ocr_service.dart';
-import '../services/etiqueta_parser.dart';
+import '../services/relatos_ocr.dart';
 import '../models/item_compra.dart';
 import 'cadastro_item_screen.dart';
 import 'package:smartcompre/screens/camera_screen.dart';
@@ -52,11 +51,10 @@ void dispose() {
         mensagem = 'Lendo etiqueta';
       });
 
-      final leitura = await OCRService.extrairLeitura(foto.path);
-      final etiqueta = EtiquetaParser.extrairLeitura(leitura);
+      final diagnostico = await DiagnosticoOcr.capturar(foto.path);
       if (!mounted) return;
       setState(() {
-        textoOCR = leitura.texto;
+        textoOCR = diagnostico.leitura?.texto ?? '';
         mensagem = 'OCR concluído';
       });
 
@@ -64,7 +62,8 @@ void dispose() {
         context,
         MaterialPageRoute(
           builder: (_) => CadastroItemScreen.daEtiqueta(
-            etiqueta: etiqueta,
+            etiqueta: diagnostico.etiqueta,
+            diagnostico: diagnostico,
             tipoEstabelecimento: TiposEstabelecimento.outros,
           ),
         ),

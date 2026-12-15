@@ -12,7 +12,7 @@ Dois ZIPs recebidos às 11h15 e 11h16 (Brasília), examinados pelo relato.json, 
 - Texto reconhecido: TOTANL, /$/2, 6.32.
 - Resultado original: nome TOTANL, total 6,32, moeda USD, sem peso, sem revisão exigida.
 - Complemento de cadastro salvo: nome corrigido para pimenta dedo de moça, quantidade 1, total e moeda mantidos, vendaPorKg false.
-- O primeiro ZIP contém recorte; o complemento não. A imagem ainda não foi validada visualmente.
+- O primeiro ZIP contém recorte; o complemento não. O recorte foi conferido visualmente e mostra as pimentas e o total 6,32. A indicação de moeda parece R$. Peso e preço por kg precisam de evidência mais legível.
 - Estado: em análise. Investigar nome inválido, inferência de moeda e ausência de revisão diante de texto insuficiente. Não assumir que a moeda ou a base de venda corrigidas sejam conhecidas.
 
 ## Critérios de regressão propostos
@@ -20,4 +20,4 @@ Dois ZIPs recebidos às 11h15 e 11h16 (Brasília), examinados pelo relato.json, 
 - Separar preço equivalente de preço efetivo de venda.
 - Tratar texto insuficiente ou ambíguo como candidato à revisão, sem inventar nome, moeda ou peso.
 - Agrupar complementos pelo relatoOriginalId; contabilizar tentativas originais separadamente.
-- Confirmar imagem, interpretação esperada e versão do código antes de criar testes definitivos. Nenhum teste executado nesta revisão.
+- Confirmar imagem, interpretação esperada e versão do código antes de criar testes definitivos. A integração 1.0.6+15 passou em 129 testes Flutter. Uma execução isolada com o texto bruto do relato reproduziu nome TOTANL, moeda USD, total 6,32 e ausência de revisão. Na cópia corrigida, o parser preserva 6,32, deixa nome e moeda indefinidos para a leitura do relato e sinaliza revisão. O teste cobre o texto bruto e as posições registradas. A suíte completa passou com 132 testes. A captura ao vivo no Android segue pendente.

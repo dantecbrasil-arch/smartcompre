@@ -64,7 +64,11 @@ class EtiquetaPesoParser {
       precoKg: precoKg,
       total: total,
       requerRevisao:
-          associacao.ambiguo || nome.isEmpty || peso == null || precoKg == null,
+          associacao.ambiguo ||
+          leitura.moeda == null ||
+          nome.isEmpty ||
+          peso == null ||
+          precoKg == null,
     );
   }
 }
