@@ -86,7 +86,7 @@ Toque em **Pesquisar**, digite parte do nome do produto e toque em **Concluir**.
 1. Abra a lista, toque em **Comparar** e fotografe a primeira etiqueta. Use **Adicionar foto** para incluir a segunda e, se quiser, a terceira.
 2. Confira as medidas e as condições de venda. Use **Conferir** quando faltar uma informação ou o produto for diferente. Para rolos com comprimentos diferentes, confirme o tipo de folha e a largura.
 3. Toque em **Comparar**. O verde mostra o menor preço equivalente, o vermelho indica o maior e o amarelo identifica uma opção intermediária. Preços equivalentes iguais ficam na mesma faixa. Se todos empatarem, o app informa o empate.
-4. Toque em **Escolher** para adicionar a opção diretamente ao carrinho pelo preço de venda. O app usa a categoria do catálogo ou Outros. Se a leitura precisar de revisão, confira os dados e toque novamente em **Escolher**.
+4. Toque em **Escolher** para adicionar a opção diretamente ao carrinho pelo preço de venda. O app usa a categoria salva. Em Mercado, se não houver uma categoria salva, procura o setor pelo nome. Se não reconhecer, usa Outros. Se a leitura precisar de revisão, confira os dados e toque novamente em **Escolher**.
 
 #### Como ler o resultado
 
@@ -103,6 +103,12 @@ Toque em **Pesquisar**, digite parte do nome do produto e toque em **Concluir**.
 3. Confira o texto e os dados de produto e preço reconhecidos.
 4. No cadastro, escolha a opção de preço aplicável ou corrija o valor manualmente. O aplicativo apresenta separadamente varejo, atacado e preço com cartão Passaí Cred, mesmo quando os valores coincidem.
 5. Revise e confirme os dados antes de salvar o produto.
+
+#### Sugestões automáticas para Mercado
+
+A lista de produtos e setores vem com o aplicativo e funciona sem internet. Quando você fotografa uma etiqueta de Mercado, o cadastro usa primeiro a categoria que você já salvou para aquele nome. Se não encontrar, tenta reconhecer o setor. Por exemplo, arroz e feijão entram em Mercearia, pimenta fresca em Hortifruti, molho de pimenta em Mercearia e sabonete em Higiene. Um nome desconhecido fica em Outros. Você pode mudar a categoria antes de salvar. Se escolher uma categoria, a edição do nome nessa tela preserva sua escolha.
+
+Se a embalagem tiver um código reconhecido na base e o nome estiver vazio, o cadastro pode preencher o nome. Se houver texto diferente, compare os dados antes de tocar em **Conferir embalagem e usar este nome**. O aplicativo preserva vínculos pessoais já confirmados. A base não contém preços. Confira sempre o valor e a quantidade na etiqueta.
 
 Quando o código passa na verificação e ainda não está no catálogo local, inclua a embalagem na descrição do produto, marque **Confirmo este código, produto e embalagem** e toque em **Salvar** para guardar o vínculo no aparelho. Ao ler esse código novamente, o aplicativo mostra a descrição confirmada para comparação. Se a descrição divergir, confira a etiqueta e ajuste o cadastro. O vínculo anterior é preservado. Códigos inválidos ou de circulação restrita continuam disponíveis para conferência visual.
 

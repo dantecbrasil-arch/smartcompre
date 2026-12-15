@@ -1,5 +1,24 @@
 # Etapa 04E — Consulta de produtos por GTIN
 
+## 15/12/2026 — Base inicial de Mercado
+
+A base em `lib/data/catalogo/base_mercado.dart` contém regras de classificação e uma amostra de embalagens com identificadores públicos. A descrição é editorial. A chave interna tem 14 posições, com preenchimento à esquerda. A validação do dígito não confirma a identidade. Conferir cada nova variante com a embalagem e registrar a fonte. Não cadastrar códigos internos de lojas, preços ou relatos pessoais. Os estudos de provedor abaixo são independentes desta base.
+
+A organização dos setores foi adaptada do [Carrefour](https://mercado.carrefour.com.br/categoria/mercearia/alimentos-basicos), do [Pão de Açúcar](https://www.paodeacucar.com/produto/34715/pimenta-dedo-de-moca-vermelha-qualita-150g) e do [Mundial](https://www.supermercadosmundial.com.br/departamentos/categoria/higiene-e-beleza?page=1). A sugestão prioriza a primeira expressão reconhecida e, na mesma posição, a mais específica. Setores variam por rede. Os termos são referências de classificação, não uma lista de marcas ou uma garantia de acerto.
+
+### Fontes das embalagens
+
+- [Arroz](https://www.sedes.df.gov.br/wp-conteudo/uploads/2020/08/documento-41954784-processo-22.pdf#page=15)
+- [Feijão](https://promocaoboa.com.br/arquivos/produtos-participantes-1.pdf#page=34)
+- [Açúcar](https://nobrehortifruti.com.br/produto/acucar-refinado-uniao-1kg)
+- [Sabonete](https://www.multicanalatacado.com.br/sabonete-dove-original-90g-431004)
+- [Garrafa de 2 L](https://iomat.mt.gov.br/portal/edicoes/download/17343#page=24)
+- [Lata de 350 ml](https://www.sefaz.go.gov.br/legislacao/arquivos/Superintendencia/SIF/IN/IN_012_2025.PDF#page=27)
+- [Lata sem açúcar](https://iomat.mt.gov.br/portal/edicoes/download/17964#page=22)
+- [Demais embalagens de refrigerante](https://appasp.economia.go.gov.br/Legislacao/arquivos/Superintendencia/SIF/IN/IN_012_2025.PDF#page=27)
+
+A descrição pessoal prevalece. Um código de outra embalagem não deve substituir automaticamente o texto existente. Não há consulta a serviço externo durante o cadastro.
+
 15/12/2026 · Estudo para o SmartCompre
 
 ## Decisão proposta

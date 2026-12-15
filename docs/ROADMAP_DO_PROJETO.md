@@ -1,5 +1,9 @@
 # SmartCompre — Roadmap do Projeto
 
+## Base de Mercado — 15/12/2026
+
+Implementado o catálogo inicial offline com 421 termos, 14 setores e 13 embalagens. A confirmação pessoal tem prioridade. Próxima validação com etiquetas de produtos de mesmo nome e volumes diferentes, abreviações, itens de balança e termos regionais. Ampliar o conjunto por embalagem confirmada, com origem registrada e verificação de uso antes de incorporar bases de terceiros.
+
 ## 15/12/2026 — Etapa 2 do comparador
 
 Implementada a leitura de embalagens múltiplas com ×, medidas por extenso e contagens abreviadas. Sabonetes em barra com gramatura igual usam preço por unidade. A referência automática considera o maior preço equivalente entre as opções comparáveis. Empates totais têm aviso. Próxima validação em Android com duas e três fotos, conferência das condições e inclusão na lista.

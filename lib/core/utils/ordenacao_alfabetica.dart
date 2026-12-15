@@ -34,7 +34,9 @@ bool _ehMarcaCombinante(int rune) {
       (rune >= 0xfe20 && rune <= 0xfe2f);
 }
 
-String _chaveAlfabetica(String texto) {
+String _chaveAlfabetica(String texto) => semAcentosMinusculo(texto);
+
+String semAcentosMinusculo(String texto) {
   final resultado = StringBuffer();
 
   for (final rune in texto.toLowerCase().runes) {

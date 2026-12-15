@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../core/utils/comparacao_precos.dart';
 import '../data/catalogo/catalogo_repository.dart';
+import '../data/catalogo/base_mercado.dart';
 import '../models/item_compra.dart';
 import '../models/opcao_capturada.dart';
 import '../services/relatos_ocr.dart';
@@ -81,7 +82,9 @@ class _CompararProdutosScreenState extends State<CompararProdutosScreen> {
       context,
       ItemCompra(
         produto: opcao.nome,
-        categoria: categoria ?? 'Outros',
+        categoria: categoria ??
+            BaseMercado.categoria(opcao.nome, widget.tipoEstabelecimento) ??
+            'Outros',
         moeda: opcao.moeda,
         quantidade: opcao.quantidade,
         peso: peso,

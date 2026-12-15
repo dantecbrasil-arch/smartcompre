@@ -8,6 +8,8 @@ import '../models/opcao_preco.dart';
 import '../services/relatos_ocr.dart';
 import '../services/envio_relatos_ocr.dart';
 import '../data/catalogo/catalogo_repository.dart';
+import '../data/catalogo/base_mercado.dart';
+import '../core/tipos_estabelecimento.dart';
 import '../data/catalogo/produto_catalogo.dart';
 import '../core/constants/categorias_por_tipo.dart';
 import '../core/utils/calculo_subtotal.dart';
@@ -76,6 +78,23 @@ class _CadastroItemScreenState
   final _catalogo = CatalogoRepository.instance;
   Gtin? _gtin;
   String? _descricaoGtin;
+  String? _nomeDaBase;
+  bool _categoriaManual = false;
+  bool _editouProduto = false;
+
+  void _sugerirCategoria() {
+    if (_categoriaManual ||
+        widget.tipoEstabelecimento != TiposEstabelecimento.mercado) {
+      return;
+    }
+    final nome = produtoController.text;
+    final tipo = widget.tipoEstabelecimento;
+    final base = !_editouProduto && _nomeDaBase != null
+        ? BaseMercado.embalagens[_gtin?.chave]
+        : null;
+    categoriaSelecionada = _catalogo.buscarProduto(nome, tipo)?.categoria ??
+        BaseMercado.categoria(nome, tipo) ?? base?.categoria ?? 'Outros';
+  }
   bool _consultaGtinConcluida = false;
   bool _confirmarGtin = false;
   bool _salvandoGtin = false;
@@ -159,6 +178,7 @@ precoController =
       '${produtoExistente.categoria}',
     );
   }
+  _sugerirCategoria();
   _carregarCategorias();
   _consultarGtin();
 
@@ -208,6 +228,15 @@ Future<void> _carregarCategorias() async {
       if (!mounted) return;
       setState(() {
         _descricaoGtin = descricao;
+        if (descricao == null && widget.tipoEstabelecimento == TiposEstabelecimento.mercado) {
+          _nomeDaBase = BaseMercado.embalagens[chave]?.nome;
+          if (!_editouProduto && _nomeDaBase != null) {
+            if (produtoController.text.trim().isEmpty) {
+              produtoController.text = _nomeDaBase!;
+            }
+            _sugerirCategoria();
+          }
+        }
         _consultaGtinConcluida = true;
       });
     } catch (erro) {
@@ -236,6 +265,18 @@ Future<void> _carregarCategorias() async {
       children: [
         Text('Código de barras lido: $codigo'),
         if (mensagem != null) Text(mensagem),
+        if (_nomeDaBase case final nome?) ...[
+          Text('Base do SmartCompre: $nome'),
+          if (_descricaoNormalizada(nome) != _descricaoNormalizada(produtoController.text))
+            TextButton(
+              onPressed: _salvandoGtin ? null : () => setState(() {
+                produtoController.text = nome;
+                _confirmarGtin = false;
+                _sugerirCategoria();
+              }),
+              child: const Text('Conferir embalagem e usar este nome'),
+            ),
+        ],
         if (_consultaGtinConcluida && descricao == null)
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
@@ -794,12 +835,12 @@ Future<void> _carregarCategorias() async {
                           minLines: 1,
                           maxLines: 2,
                           onChanged: (_) {
-                            if (_aviso != null || _confirmarGtin || _descricaoGtin != null) {
-                              setState(() {
-                                _aviso = null;
-                                _confirmarGtin = false;
-                              });
-                            }
+                            setState(() {
+                              _editouProduto = true;
+                              _aviso = null;
+                              _confirmarGtin = false;
+                              _sugerirCategoria();
+                            });
                           },
                           decoration: const InputDecoration(
                             labelText: 'Produto',
@@ -825,7 +866,10 @@ Future<void> _carregarCategorias() async {
                               ],
                               onChanged: (categoria) {
                                 if (categoria == null) return;
-                                setState(() => categoriaSelecionada = categoria);
+                                setState(() {
+                                  _categoriaManual = true;
+                                  categoriaSelecionada = categoria;
+                                });
                                 debugPrint('CATEGORIA SELECIONADA: $categoria');
                               },
                             ),

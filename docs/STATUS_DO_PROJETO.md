@@ -1,5 +1,11 @@
 # SmartCompre — Status e retomada
 
+## 15/12/2026 — Catálogo offline de Mercado
+
+O cadastro sugere setor por nome e reconhece 13 embalagens pelo GTIN. O comparador usa o setor pelo nome quando não há cadastro pessoal. A base inclui 421 termos em 14 setores, além da opção Outros. [Critérios e fontes](ESTUDO_CATALOGO_GTIN.md).
+
+214 testes Flutter aprovados, incluindo 24 novos. A análise Dart não encontrou apontamentos. Flutter analyze não concluiu devido à falha de inicialização do servidor de análise. Sem nova compilação Android, instalação ou teste por câmera.
+
 ## 15/12/2026 — Etapa 2 validada em testes automatizados
 
 Comparador por unidade, litro, quilo e metragem. Conteúdo em destaque, empate explícito e economia em relação à oferta comparável mais cara por medida, com possibilidade de referência manual. Contagens conflitantes exigem conferência. O preço de venda continua sendo enviado à lista.

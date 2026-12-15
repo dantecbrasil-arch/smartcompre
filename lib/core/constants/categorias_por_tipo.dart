@@ -11,6 +11,13 @@ class CategoriasPorTipo {
   'Limpeza',
   'Mercearia',
   'Congelados',
+  'Higiene',
+  'Frios',
+  'Peixaria',
+  'Bebê',
+  'Pet',
+  'Utilidades',
+  'Outros',
 ],
 
     TiposEstabelecimento.farmacia: [
